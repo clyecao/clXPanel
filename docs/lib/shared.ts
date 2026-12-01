@@ -1,5 +1,5 @@
-export const appName = '3x-ui';
-export const appTagline = 'Advanced web panel for managing Xray-core servers';
+export const appName = 'clXpanel';
+export const appTagline = 'Manage proxy servers, clients, and subscriptions from a web browser';
 
 export const docsRoute = '/docs';
 export const docsImageRoute = '/og/docs';

@@ -28,7 +28,7 @@ export interface SiteMessages {
 }
 
 const en: SiteMessages = {
-  tagline: 'Advanced web panel for managing Xray-core servers',
+  tagline: 'Manage proxy servers, clients, and subscriptions from a web browser',
   getStarted: 'Get started',
   viewOnGitHub: 'View on GitHub',
   documentation: 'Documentation',
@@ -38,9 +38,9 @@ const en: SiteMessages = {
   latest: 'latest',
   copyCommand: 'Copy install command',
   copied: 'Copied',
-  featuresHeading: 'Everything you need to run Xray',
+  featuresHeading: 'Features for server operators',
   featuresSubtitle:
-    'A modern, fast control panel for Xray-core — built for operators who want power without the command-line grind.',
+    'Manage routing, monitor traffic, and publish client subscriptions from one dashboard.',
   features: [
     {
       title: 'Every major protocol',
@@ -78,7 +78,7 @@ const en: SiteMessages = {
 };
 
 const fa: SiteMessages = {
-  tagline: 'پنل وب پیشرفته برای مدیریت سرورهای Xray-core',
+  tagline: 'مدیریت سرورهای پروکسی، کلاینت‌ها و اشتراک‌ها از طریق مرورگر',
   getStarted: 'شروع کنید',
   viewOnGitHub: 'مشاهده در GitHub',
   documentation: 'مستندات',
@@ -88,9 +88,8 @@ const fa: SiteMessages = {
   latest: 'آخرین',
   copyCommand: 'کپی دستور نصب',
   copied: 'کپی شد',
-  featuresHeading: 'هر آنچه برای اجرای Xray لازم دارید',
-  featuresSubtitle:
-    'یک پنل کنترلِ مدرن و سریع برای Xray-core — ساخته‌شده برای ادمین‌هایی که قدرت می‌خواهند، بدون درگیری با خط فرمان.',
+  featuresHeading: 'امکانات مدیریت سرور',
+  featuresSubtitle: 'مسیریابی، پایش ترافیک و انتشار اشتراک‌های کلاینت را از یک داشبورد مدیریت کنید.',
   features: [
     {
       title: 'همه‌ی پروتکل‌های اصلی',
@@ -128,7 +127,7 @@ const fa: SiteMessages = {
 };
 
 const ru: SiteMessages = {
-  tagline: 'Продвинутая веб-панель для управления серверами Xray-core',
+  tagline: 'Управляйте прокси-серверами, клиентами и подписками из браузера',
   getStarted: 'Начать',
   viewOnGitHub: 'Открыть на GitHub',
   documentation: 'Документация',
@@ -138,9 +137,9 @@ const ru: SiteMessages = {
   latest: 'последняя',
   copyCommand: 'Скопировать команду установки',
   copied: 'Скопировано',
-  featuresHeading: 'Всё необходимое для запуска Xray',
+  featuresHeading: 'Возможности для администратора',
   featuresSubtitle:
-    'Современная и быстрая панель управления для Xray-core — создана для администраторов, которым нужна мощь без возни с командной строкой.',
+    'Настраивайте маршрутизацию, отслеживайте трафик и публикуйте подписки в одной панели.',
   features: [
     {
       title: 'Все основные протоколы',
@@ -178,7 +177,7 @@ const ru: SiteMessages = {
 };
 
 const zh: SiteMessages = {
-  tagline: '用于管理 Xray-core 服务器的高级 Web 面板',
+  tagline: '在浏览器中管理代理服务器、客户端和订阅',
   getStarted: '开始使用',
   viewOnGitHub: '在 GitHub 上查看',
   documentation: '文档',
@@ -188,9 +187,8 @@ const zh: SiteMessages = {
   latest: '最新',
   copyCommand: '复制安装命令',
   copied: '已复制',
-  featuresHeading: '运行 Xray 所需的一切',
-  featuresSubtitle:
-    '为 Xray-core 打造的现代、快速控制面板 —— 专为想要强大功能又不愿折腾命令行的运维者而生。',
+  featuresHeading: '服务器管理功能',
+  featuresSubtitle: '在同一个面板中配置路由、查看流量并发布客户端订阅。',
   features: [
     {
       title: '支持所有主流协议',

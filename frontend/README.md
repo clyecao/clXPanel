@@ -8,7 +8,7 @@ via `embed.FS`.
 
 State is split between local `useState`, TanStack Query for server
 state, and `useTheme` / `useWebSocket` contexts. Form validation,
-API parsing, and the xray config model all run through a single
+API parsing, and the proxy configuration model all run through a single
 shared Zod schema tree (see [Schemas](#schemas)).
 
 ## Dev
@@ -157,7 +157,7 @@ frontend/
 
 ## Schemas
 
-`src/schemas/` is the single source of truth for the xray
+`src/schemas/` is the single source of truth for the proxy engine
 configuration model. Every API response is parsed through it,
 every form field is validated against it, and TypeScript types
 are inferred via `z.infer<typeof X>` — never hand-written.

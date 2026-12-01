@@ -3,7 +3,7 @@
 <p align="center">
   Documentation and product site for
   <a href="https://github.com/clyecao/clXPanel/tree/main"><b>clXpanel</b></a> —
-  an advanced web panel for managing Xray-core servers.
+  a web panel for managing proxy servers.
 </p>
 
 <p align="center">
