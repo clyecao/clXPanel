@@ -2,7 +2,7 @@ import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
 import { Logo } from '@/components/logo';
 import { TelegramIcon } from '@/components/icons';
 import { DocsThemeSwitch } from '@/components/theme-switch';
-import { appName, productRepoUrl, telegramChannel, telegramChannelUrl, siteUrl } from './shared';
+import { appName, productSourceUrl, telegramChannel, telegramChannelUrl } from './shared';
 import { getSiteMessages } from './site-i18n';
 
 // Build locale-aware shared layout options. With `hideLocale: 'default-locale'`,
@@ -24,7 +24,7 @@ export function baseOptions(lang: string): BaseLayoutProps {
       ),
       url: `${prefix}/`,
     },
-    githubUrl: productRepoUrl,
+    githubUrl: productSourceUrl,
     links: [
       {
         text: m.documentation,
@@ -34,7 +34,7 @@ export function baseOptions(lang: string): BaseLayoutProps {
       // Live component workbench built from frontend/ and published alongside the docs.
       {
         text: 'Storybook',
-        url: `${siteUrl}/storybook/`,
+        url: '/storybook/',
         external: true,
       },
       {

@@ -13,7 +13,7 @@ export function GitHubStatsRow({
   initial,
   labels,
 }: {
-  initial: GitHubStats;
+  initial: GitHubStats | null;
   labels: { stars: string; forks: string; latest: string };
 }) {
   const [stats, setStats] = useState(initial);
@@ -23,12 +23,14 @@ export function GitHubStatsRow({
     // Plain fetch, no custom headers — keeps the request preflight-free.
     void fetchGitHubStats().then((live) => {
       if (cancelled || !live) return;
-      setStats((prev) => ({ ...live, latestVersion: live.latestVersion || prev.latestVersion }));
+      setStats(live);
     });
     return () => {
       cancelled = true;
     };
   }, []);
+
+  if (!stats) return null;
 
   return (
     <dl className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm">
@@ -38,9 +40,11 @@ export function GitHubStatsRow({
       <Stat icon={<GitFork className="size-4" aria-hidden />} label={labels.forks}>
         {formatCount(stats.forks)}
       </Stat>
-      <Stat icon={<Tag className="size-4" aria-hidden />} label={labels.latest}>
-        {stats.latestVersion}
-      </Stat>
+      {stats.latestVersion && (
+        <Stat icon={<Tag className="size-4" aria-hidden />} label={labels.latest}>
+          {stats.latestVersion}
+        </Stat>
+      )}
     </dl>
   );
 }

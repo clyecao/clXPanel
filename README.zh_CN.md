@@ -8,13 +8,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/MHSanaei/3x-ui/releases"><img src="https://img.shields.io/github/v/release/mhsanaei/3x-ui" alt="Release"></a>
-  <a href="https://github.com/MHSanaei/3x-ui/actions"><img src="https://img.shields.io/github/actions/workflow/status/mhsanaei/3x-ui/release.yml.svg" alt="Build"></a>
-  <a href="#"><img src="https://img.shields.io/github/go-mod/go-version/mhsanaei/3x-ui.svg" alt="GO Version"></a>
-  <a href="https://github.com/MHSanaei/3x-ui/releases/latest"><img src="https://img.shields.io/github/downloads/mhsanaei/3x-ui/total.svg" alt="Downloads"></a>
+  <a href="https://github.com/clyecao/3x-ui/tree/my-3x-ui"><img src="https://img.shields.io/badge/source-my--3x--ui-24292f" alt="Source"></a>
+  <a href="https://github.com/clyecao/3x-ui/actions"><img src="https://img.shields.io/badge/GitHub-Actions-2088ff" alt="Build workflows"></a>
+  <a href="https://github.com/clyecao/3x-ui/commits/my-3x-ui"><img src="https://img.shields.io/badge/history-commits-555" alt="Changes"></a>
+  <a href="https://github.com/clyecao/3x-ui/releases"><img src="https://img.shields.io/badge/GitHub-Releases-555" alt="Releases"></a>
+  <a href="go.mod"><img src="https://img.shields.io/badge/Go-go.mod-00add8" alt="Go module"></a>
   <a href="https://www.gnu.org/licenses/gpl-3.0.en.html"><img src="https://img.shields.io/badge/license-GPL%20V3-blue.svg?longCache=true" alt="License"></a>
-  <a href="https://pkg.go.dev/github.com/mhsanaei/3x-ui/v3"><img src="https://pkg.go.dev/badge/github.com/mhsanaei/3x-ui/v3.svg" alt="Go Reference"></a>
-  <a href="https://docs.sanaei.dev"><img src="https://img.shields.io/badge/docs-docs.sanaei.dev-22d3ee" alt="Documentation"></a>
+  <a href="docs/content/docs/zh"><img src="https://img.shields.io/badge/docs-3x--ui-22d3ee" alt="Documentation"></a>
 </p>
 
 **3X-UI** 是一个先进的开源 Web 控制面板，用于管理 [Xray-core](https://github.com/XTLS/Xray-core) 服务器。它提供简洁、多语言的界面，用于部署、配置和监控各种代理与 VPN 协议——从单台 VPS 到多节点部署。
@@ -73,7 +73,7 @@
 
 ## 快速开始
 
-在已审核的 `my-3x-ui` 源码目录下运行以下命令，可构建并启动面板。更新时，先审核目标提交，再执行同一命令。默认面板端口仅绑定 `127.0.0.1:2053`，远程访问可使用 HTTPS 反向代理或 SSH 隧道。
+在已审核的 [`my-3x-ui`](https://github.com/clyecao/3x-ui/tree/my-3x-ui) 源码目录下运行以下命令，可构建并启动面板。更新时，先审核目标提交，再执行同一命令。默认面板端口仅绑定 `127.0.0.1:2053`，远程访问可使用 HTTPS 反向代理或 SSH 隧道。
 
 ```bash
 docker compose up -d --build
@@ -148,7 +148,7 @@ docker run -d -p 127.0.0.1:2053:2053 --cap-add=NET_ADMIN --cap-add=NET_RAW -v "$
 | `XUI_NODE_TOKEN_KEY_FILE` | JSON 密钥环（权限 `0600`），包含活动密钥 ID 及其 base64 编码的 32 字节密钥 | `/etc/x-ui/node_token_key.json` |
 | `XUI_NODE_TOKEN_KEY` | 单个 base64 编码的 32 字节密钥，仅在无法加载密钥文件时使用 | — |
 
-完整列表请参阅[环境变量参考](https://docs.sanaei.dev/zh/docs/reference/env-vars)。
+完整列表请参阅[环境变量参考](docs/content/docs/zh/reference/env-vars.mdx)。
 
 ## 支持的语言
 

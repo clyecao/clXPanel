@@ -6,14 +6,6 @@ export interface GitHubStats {
   latestVersion: string;
 }
 
-// Real, recent numbers used as a fallback when the GitHub API is unavailable
-// at build time (offline CI, rate limit). Update periodically.
-const FALLBACK: GitHubStats = {
-  stars: 41500,
-  forks: 7700,
-  latestVersion: 'v3.x',
-};
-
 const API_BASE = `https://api.github.com/repos/${productRepo.user}/${productRepo.repo}`;
 
 /**
@@ -51,18 +43,16 @@ export async function fetchGitHubStats(init?: RequestInit): Promise<GitHubStats 
 /**
  * Build-time stats used as the initial render (no layout shift, works without
  * JS). The client refreshes them via fetchGitHubStats() after hydration.
- * Always resolves; on any error it returns the hardcoded fallback.
+ * Unavailable repository statistics are omitted.
  */
-export async function getGitHubStats(): Promise<GitHubStats> {
+export async function getGitHubStats(): Promise<GitHubStats | null> {
   const headers: Record<string, string> = {
     'User-Agent': '3x-ui-docs',
     Accept: 'application/vnd.github+json',
   };
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
 
-  const live = await fetchGitHubStats({ headers, next: { revalidate: 3600 } });
-  if (!live) return FALLBACK;
-  return { ...live, latestVersion: live.latestVersion || FALLBACK.latestVersion };
+  return fetchGitHubStats({ headers, next: { revalidate: 3600 } });
 }
 
 /** Compact display, e.g. 41523 -> "41.5k". */

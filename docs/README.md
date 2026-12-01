@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://docs.sanaei.dev">
+  <a href="content/docs/en">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="public/logo-dark.png" />
       <img src="public/logo-light.png" alt="3x-ui" width="180" />
@@ -10,29 +10,29 @@
 <h1 align="center">3x-ui Documentation</h1>
 
 <p align="center">
-  The official documentation and product site for
-  <a href="https://github.com/MHSanaei/3x-ui"><b>3x-ui</b></a> —
+  Documentation and product site for
+  <a href="https://github.com/clyecao/3x-ui/tree/my-3x-ui"><b>3x-ui</b></a> —
   an advanced web panel for managing Xray-core servers.
 </p>
 
 <p align="center">
-  <a href="https://docs.sanaei.dev"><img src="https://img.shields.io/badge/docs-docs.sanaei.dev-22d3ee?style=flat-square" alt="Live site" /></a>
-  <a href="https://github.com/MHSanaei/3x-ui/actions/workflows/docs-ci.yml"><img src="https://github.com/MHSanaei/3x-ui/actions/workflows/docs-ci.yml/badge.svg" alt="CI" /></a>
+  <a href="content/docs/en"><img src="https://img.shields.io/badge/docs-3x--ui-22d3ee?style=flat-square" alt="Documentation" /></a>
+  <a href="https://github.com/clyecao/3x-ui/actions/workflows/docs-ci.yml"><img src="https://github.com/clyecao/3x-ui/actions/workflows/docs-ci.yml/badge.svg" alt="CI" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="License: GPL-3.0" /></a>
   <img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/Fumadocs-16-0ea5e9?style=flat-square" alt="Fumadocs 16" />
 </p>
 
 <p align="center">
-  <a href="https://docs.sanaei.dev"><b>Read the docs →</b></a>
+  <a href="content/docs/en"><b>Read the docs →</b></a>
 </p>
 
 ---
 
 ## Overview
 
-This directory (`docs/` in the [3x-ui](https://github.com/MHSanaei/3x-ui) monorepo) contains
-the source for [docs.sanaei.dev](https://docs.sanaei.dev) — a static-first documentation and
+This directory (`docs/` in the [3x-ui](https://github.com/clyecao/3x-ui/tree/my-3x-ui) monorepo) contains
+the source for the [documentation](content/docs/en) — a static-first documentation and
 marketing site built with [Fumadocs](https://fumadocs.dev) on Next.js. It has **no backend,
 no database, and no auth**: every page is prerendered and every tool runs entirely in the
 browser.
@@ -117,6 +117,8 @@ Chinese (`zh`) locales are wired up; untranslated pages fall back to English so 
 never 404. English URLs are unprefixed; other locales live under `/fa`, `/ru`, `/zh`.
 
 ## Deployment
+
+Set `NEXT_PUBLIC_SITE_URL` to the public origin when hosting this site. For GitHub Pages, replace the upstream `public/CNAME` with your custom domain, or omit the file when using the default Pages domain.
 
 The site builds for two targets:
 

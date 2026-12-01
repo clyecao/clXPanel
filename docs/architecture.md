@@ -2,8 +2,8 @@
 
 > Navigation map for contributors and AI coding agents (referenced from `CLAUDE.md`).
 > Goal: jump to the right file in one hop instead of grepping the whole tree.
-> Tracks the `main` branch — paths reflect the latest changes, so verify against the live
-> tree rather than a pinned release (Go module `github.com/mhsanaei/3x-ui/v3`).
+> Verify paths against the [`my-3x-ui` source tree](https://github.com/clyecao/3x-ui/tree/my-3x-ui).
+> The Go module path is `github.com/mhsanaei/3x-ui/v3`.
 >
 > **How to use this file:** read "Mental model" + "Request lifecycle" first, then
 > use the **Symptom → File index** to locate work. Respect the **Layering rules**

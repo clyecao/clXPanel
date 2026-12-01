@@ -9,7 +9,7 @@ body:
       value: |
         Before opening a question, please:
 
-        - Read the [project Wiki](https://github.com/MHSanaei/3x-ui/wiki) —
+        - Read the [project documentation](https://github.com/clyecao/3x-ui/tree/my-3x-ui/docs/content/docs/en) —
           most setup, install, and "how do I …" answers live there.
         - Search [existing issues](../issues?q=is%3Aissue) — the question
           may already have been asked.
@@ -33,9 +33,9 @@ body:
     id: tried
     attributes:
       label: What have you already tried?
-      description: Pages of the Wiki you read, settings you toggled, commands you ran.
+      description: Pages of the documentation you read, settings you toggled, commands you ran.
       placeholder: |
-        - Read the `Reverse Proxy` page of the Wiki
+        - Read the `Reverse Proxy` page of the documentation
         - Tried setting `xrayBasePath` to `/proxy` — got 404
     validations:
       required: false
@@ -85,7 +85,7 @@ body:
     attributes:
       label: Before submitting
       options:
-        - label: I read the [Wiki](https://github.com/MHSanaei/3x-ui/wiki) and searched [existing issues](../issues?q=is%3Aissue).
+        - label: I read the [documentation](https://github.com/clyecao/3x-ui/tree/my-3x-ui/docs/content/docs/en) and searched [existing issues](../issues?q=is%3Aissue).
           required: true
         - label: This is a usage question, not a bug report.
           required: true

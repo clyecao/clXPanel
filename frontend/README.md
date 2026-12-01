@@ -240,10 +240,8 @@ via `import.meta.glob`.
 
 Reusable components in `src/components/` are developed and documented in
 **Storybook** (`@storybook/react-vite`). It is a component workbench, not part
-of the shipped panel — nothing here is embedded into the Go binary. The built
-Storybook is published with the docs site at
-[docs.sanaei.dev/storybook](https://docs.sanaei.dev/storybook/) by
-`.github/workflows/docs-deploy.yml`.
+of the shipped panel — nothing here is embedded into the Go binary.
+Run `npm run storybook` from `frontend/` to browse the [component stories](src/components) locally at [localhost:6006](http://localhost:6006).
 
 ```sh
 npm run storybook        # dev server on http://localhost:6006
