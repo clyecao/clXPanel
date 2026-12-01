@@ -18,6 +18,9 @@ import (
 	"syscall"
 	_ "unsafe"
 
+	"github.com/joho/godotenv"
+	"github.com/op/go-logging"
+
 	"github.com/mhsanaei/3x-ui/v3/internal/config"
 	"github.com/mhsanaei/3x-ui/v3/internal/crypto/nodetoken"
 	"github.com/mhsanaei/3x-ui/v3/internal/database"
@@ -30,9 +33,6 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service/panel"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service/tgbot"
-
-	"github.com/joho/godotenv"
-	"github.com/op/go-logging"
 )
 
 // cliFallbackTokenName is the single token the CLI regenerates, so `-getApiToken`
@@ -417,14 +417,10 @@ func updateSetting(port int, username string, password string, webBasePath strin
 	}
 
 	if resetTwoFactor {
-		err := settingService.SetTwoFactorEnable(false)
-
-		if err != nil {
-			fmt.Println("Failed to reset two-factor authentication:", err)
-		} else {
-			_ = settingService.SetTwoFactorToken("")
-			fmt.Println("Two-factor authentication reset successfully")
+		if err := settingService.ResetTwoFactor(); err != nil {
+			return fmt.Errorf("reset two-factor authentication: %w", err)
 		}
+		fmt.Println("Two-factor authentication reset successfully")
 	}
 
 	if listenIP != "" {

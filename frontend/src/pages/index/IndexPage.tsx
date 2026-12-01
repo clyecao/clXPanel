@@ -64,6 +64,7 @@ export default function IndexPage() {
   const [accessLogEnable, setAccessLogEnable] = useState(false);
   const [devChannelEnable, setDevChannelEnable] = useState(false);
   const [panelUpdateInfo, setPanelUpdateInfo] = useState<PanelUpdateInfo>({
+    channel: 'manual',
     currentVersion: '',
     latestVersion: '',
     updateAvailable: false,

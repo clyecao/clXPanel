@@ -56,7 +56,7 @@ func newTestEngine(t *testing.T) *gin.Engine {
 		global.SetWebServer(previous)
 	})
 
-	engine, err := s.initRouter()
+	engine, err := s.initRouter(false)
 	if err != nil {
 		t.Fatalf("init router: %v", err)
 	}

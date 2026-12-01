@@ -175,6 +175,50 @@ func TestUpdateAllSettingTwoFactorSecret(t *testing.T) {
 	}
 }
 
+func TestResetTwoFactorIsAtomic(t *testing.T) {
+	t.Setenv("XUI_DB_TYPE", "sqlite") // The failure injection uses a SQLite trigger.
+	setupSettingTestDB(t)
+	s := &SettingService{}
+	if err := s.SetTwoFactorToken("JBSWY3DPEHPK3PXP"); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SetTwoFactorEnable(true); err != nil {
+		t.Fatal(err)
+	}
+	db := database.GetDB()
+	var before, after model.User
+	if err := db.First(&before).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Exec("CREATE TRIGGER refuse_epoch BEFORE UPDATE OF login_epoch ON users BEGIN SELECT RAISE(ABORT, 'test failure'); END").Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := s.ResetTwoFactor(); err == nil {
+		t.Fatal("expected revocation failure")
+	}
+	if enabled, err := s.GetTwoFactorEnable(); err != nil || !enabled {
+		t.Fatal("failed reset disabled 2FA")
+	}
+	if token, err := s.GetTwoFactorToken(); err != nil || token != "JBSWY3DPEHPK3PXP" {
+		t.Fatal("failed reset discarded the secret")
+	}
+	if err := db.Exec("DROP TRIGGER refuse_epoch").Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := s.ResetTwoFactor(); err != nil {
+		t.Fatal(err)
+	}
+	if enabled, err := s.GetTwoFactorEnable(); err != nil || enabled {
+		t.Fatal("2FA still enabled after reset")
+	}
+	if token, err := s.GetTwoFactorToken(); err != nil || token != "" {
+		t.Fatal("2FA secret still stored after reset")
+	}
+	if err := db.First(&after).Error; err != nil || after.LoginEpoch != before.LoginEpoch+1 {
+		t.Fatal("successful reset must revoke existing logins")
+	}
+}
+
 func TestUpdateAllSettingClearsFlaggedSecrets(t *testing.T) {
 	setupSettingTestDB(t)
 	s := &SettingService{}

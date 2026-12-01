@@ -17,6 +17,24 @@ A proxy panel is a high-value target. A few layers of hardening go a long way.
 
 See [First login](/docs/guide/first-login) for the full checklist.
 
+## TLS, sessions and directory login
+
+The panel and subscription server each validate their certificate and private key
+before opening their listener. Configure both paths for direct HTTPS. Leave both
+empty only for an intentional HTTP listener, such as a loopback backend for a
+TLS reverse proxy.
+
+Browser logins expire on the server after the configured session lifetime.
+Upgrading from a version with cookie-only sessions requires one fresh login.
+Logging out revokes that browser session. Changing the administrator password
+preserves the authenticator and invalidates earlier logins. To recover a lost
+authenticator, use the local panel binary's `setting -resetTwoFactor` command.
+
+LDAP login and synchronization require a verified TLS connection. Use StartTLS
+(usually port 389) or LDAPS (usually port 636). Configure the directory hostname
+listed in its certificate and install your private CA in the host or container
+trust store before upgrading.
+
 ## Fail2ban & IP limits
 
 Set an **IP limit** per client (see [Clients](/docs/config/clients)) to cap the

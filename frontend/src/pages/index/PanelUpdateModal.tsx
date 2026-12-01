@@ -128,6 +128,19 @@ export default function PanelUpdateModal({
     });
   }
 
+  if (info.channel === 'manual') {
+    return (
+      <Modal
+        open={open}
+        title={formatPanelVersion(info.currentVersion)}
+        footer={null}
+        onCancel={onClose}
+      >
+        {t('pages.index.manualPanelUpdate')}
+      </Modal>
+    );
+  }
+
   return (
     <>
       {contextHolder}

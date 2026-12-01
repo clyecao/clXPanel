@@ -5,6 +5,7 @@ package sub
 import (
 	"context"
 	"crypto/tls"
+	"fmt"
 	"io"
 	"io/fs"
 	"net"
@@ -14,14 +15,14 @@ import (
 	"strings"
 	"time"
 
+	"github.com/gin-gonic/gin"
+
 	"github.com/mhsanaei/3x-ui/v3/internal/logger"
 	"github.com/mhsanaei/3x-ui/v3/internal/util/common"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/locale"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/middleware"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/network"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service"
-
-	"github.com/gin-gonic/gin"
 )
 
 // Server represents the subscription server that serves subscription links and JSON configurations.
@@ -421,19 +422,15 @@ func (s *Server) Start() (err error) {
 		return nil
 	}
 
+	tlsConfig, err := s.settingService.SubscriptionTLSConfig()
+	if err != nil {
+		return fmt.Errorf("subscription TLS: %w", err)
+	}
 	engine, err := s.initRouter()
 	if err != nil {
 		return err
 	}
 
-	certFile, err := s.settingService.GetSubCertFile()
-	if err != nil {
-		return err
-	}
-	keyFile, err := s.settingService.GetSubKeyFile()
-	if err != nil {
-		return err
-	}
 	listen, err := s.settingService.GetSubListen()
 	if err != nil {
 		return err
@@ -449,19 +446,9 @@ func (s *Server) Start() (err error) {
 		return err
 	}
 
-	if certFile != "" || keyFile != "" {
-		cert, err := tls.LoadX509KeyPair(certFile, keyFile)
-		if err == nil {
-			c := &tls.Config{
-				Certificates: []tls.Certificate{cert},
-			}
-			listener = network.NewAutoHttpsListener(listener)
-			listener = tls.NewListener(listener, c)
-			logger.Info("Sub server running HTTPS on", listener.Addr())
-		} else {
-			logger.Error("Error loading certificates:", err)
-			logger.Info("Sub server running HTTP on", listener.Addr())
-		}
+	if tlsConfig != nil {
+		listener = tls.NewListener(network.NewAutoHttpsListener(listener), tlsConfig)
+		logger.Info("Sub server running HTTPS on", listener.Addr())
 	} else {
 		logger.Info("Sub server running HTTP on", listener.Addr())
 	}

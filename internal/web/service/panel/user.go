@@ -75,7 +75,6 @@ func (s *UserService) CheckUser(username string, password string, twoFactorCode 
 		host, _ := s.settingService.GetLdapHost()
 		port, _ := s.settingService.GetLdapPort()
 		useTLS, _ := s.settingService.GetLdapUseTLS()
-		skipVerify, _ := s.settingService.GetLdapInsecureSkipVerify()
 		bindDN, _ := s.settingService.GetLdapBindDN()
 		ldapPass, _ := s.settingService.GetLdapPassword()
 		baseDN, _ := s.settingService.GetLdapBaseDN()
@@ -83,15 +82,14 @@ func (s *UserService) CheckUser(username string, password string, twoFactorCode 
 		userAttr, _ := s.settingService.GetLdapUserAttr()
 
 		cfg := ldaputil.Config{
-			Host:               host,
-			Port:               port,
-			UseTLS:             useTLS,
-			InsecureSkipVerify: skipVerify,
-			BindDN:             bindDN,
-			Password:           ldapPass,
-			BaseDN:             baseDN,
-			UserFilter:         userFilter,
-			UserAttr:           userAttr,
+			Host:       host,
+			Port:       port,
+			UseTLS:     useTLS,
+			BindDN:     bindDN,
+			Password:   ldapPass,
+			BaseDN:     baseDN,
+			UserFilter: userFilter,
+			UserAttr:   userAttr,
 		}
 		ok, err := ldaputil.AuthenticateUser(cfg, username, password)
 		if err != nil || !ok {
@@ -120,15 +118,7 @@ func (s *UserService) CheckUser(username string, password string, twoFactorCode 
 	return user, nil
 }
 
-func (s *UserService) BumpLoginEpoch() error {
-	db := database.GetDB()
-	return db.Model(model.User{}).
-		Where("1 = 1").
-		Update("login_epoch", gorm.Expr("login_epoch + 1")).
-		Error
-}
-
-func (s *UserService) UpdateUser(id int, username string, password string) error {
+func (s *UserService) UpdateUser(user *model.User, username string, password string) error {
 	if len(username) > MaxUsernameLength {
 		return fmt.Errorf("username can not be longer than %d bytes", MaxUsernameLength)
 	}
@@ -138,24 +128,22 @@ func (s *UserService) UpdateUser(id int, username string, password string) error
 		return err
 	}
 
-	twoFactorEnable, err := s.settingService.GetTwoFactorEnable()
-	if err != nil {
-		return err
-	}
-
-	if twoFactorEnable {
-		_ = s.settingService.SetTwoFactorEnable(false)
-		_ = s.settingService.SetTwoFactorToken("")
-	}
-
-	return db.Model(model.User{}).
-		Where("id = ?", id).
+	result := db.Model(model.User{}).
+		Where("id = ? AND login_epoch = ?", user.Id, user.LoginEpoch).
 		Updates(map[string]any{
 			"username":    username,
 			"password":    hashedPassword,
 			"login_epoch": gorm.Expr("login_epoch + 1"),
-		}).
-		Error
+		})
+	if result.Error != nil {
+		return result.Error
+	}
+	if result.RowsAffected != 1 {
+		return errors.New("account changed; log in again")
+	}
+	user.Username, user.Password = username, hashedPassword
+	user.LoginEpoch++
+	return nil
 }
 
 func (s *UserService) UpdateFirstUser(username string, password string) error {
@@ -182,10 +170,11 @@ func (s *UserService) UpdateFirstUser(username string, password string) error {
 	} else if err != nil {
 		return err
 	}
-	user.Username = username
-	user.Password = hashedPassword
-	user.LoginEpoch++
-	return db.Save(user).Error
+	return db.Model(user).Updates(map[string]any{
+		"username":    username,
+		"password":    hashedPassword,
+		"login_epoch": gorm.Expr("login_epoch + 1"),
+	}).Error
 }
 
 // MaxUsernameLength bounds a panel username: the login route refuses longer names before

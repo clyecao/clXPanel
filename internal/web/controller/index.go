@@ -5,14 +5,14 @@ import (
 	"text/template"
 	"time"
 
+	"github.com/gin-gonic/gin"
+
 	"github.com/mhsanaei/3x-ui/v3/internal/logger"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/middleware"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service/panel"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service/tgbot"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/session"
-
-	"github.com/gin-gonic/gin"
 )
 
 // LoginForm represents the login request structure.
@@ -119,6 +119,11 @@ func (a *IndexController) login(c *gin.Context) {
 		return
 	}
 
+	if err := session.SetLoginUser(c, user); err != nil {
+		logger.Warning("Unable to save session:", err)
+		c.AbortWithStatus(http.StatusInternalServerError)
+		return
+	}
 	defaultLoginLimiter.registerSuccess(remoteIP, form.Username)
 	logger.Infof("logged in successfully: username=%q, IP=%q", form.Username, remoteIP)
 	a.tgbot.UserLoginNotify(tgbot.LoginAttempt{
@@ -127,11 +132,6 @@ func (a *IndexController) login(c *gin.Context) {
 		Time:     timeStr,
 		Status:   tgbot.LoginSuccess,
 	})
-
-	if err := session.SetLoginUser(c, user); err != nil {
-		logger.Warning("Unable to save session:", err)
-		return
-	}
 
 	jsonMsg(c, I18nWeb(c, "pages.login.toasts.successLogin"), nil)
 }
@@ -145,11 +145,13 @@ func loginFailureReason(err error) string {
 
 func (a *IndexController) logout(c *gin.Context) {
 	user := session.GetLoginUser(c)
-	if user != nil {
-		logger.Infof("logged out successfully: username=%q", user.Username)
-	}
 	if err := session.ClearSession(c); err != nil {
 		logger.Warning("Unable to clear session on logout:", err)
+		c.AbortWithStatus(http.StatusInternalServerError)
+		return
+	}
+	if user != nil {
+		logger.Infof("logged out successfully: username=%q", user.Username)
 	}
 	c.Header("Cache-Control", "no-store")
 	c.JSON(http.StatusOK, gin.H{"success": true})

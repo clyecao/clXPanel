@@ -1,6 +1,6 @@
 ---
 title: 更新与卸载
-description: 使用 x-ui 菜单和命令行管理 3x-ui——更新（稳定版、开发版或指定旧版本）、修改设置，以及干净地卸载。
+description: 手动更新此分支 — x-ui
 icon: RefreshCw
 ---
 
@@ -17,11 +17,7 @@ x-ui
 
 | #     | Item                                   | What it does                                              |
 | ----- | -------------------------------------- | --------------------------------------------------------- |
-| 1     | Install                                | 从远程脚本（重新）安装                                       |
-| 2     | Update                                 | 更新到最新的**稳定版**                                       |
-| 3     | Update to Dev Channel (latest commit)  | 更新到滚动的 `dev-latest` 构建                               |
-| 4     | Update Menu                            | 仅更新 `x-ui` 菜单脚本                                       |
-| 5     | Legacy Version                         | 安装指定的旧版本（提示输入标签）                             |
+| 1–5 | Manual panel deployment | 显示手动部署说明 |
 | 6     | Uninstall                              | 移除 3x-ui（见下文）                                        |
 | 7     | Reset Username & Password              | 设置新凭据；可选择禁用 2FA                                   |
 | 8     | Reset Web Base Path                    | 随机生成 Web 根路径                                         |
@@ -62,29 +58,14 @@ x-ui
 | `x-ui enable` / `disable`  | 开关开机自启                                       |
 | `x-ui log`                 | 跟踪查看调试日志                                   |
 | `x-ui banlog`              | 显示 Fail2ban 封禁日志                             |
-| `x-ui update`              | 更新到最新的稳定版                                 |
-| `x-ui update-dev`          | 更新到滚动的 `dev-latest` 构建                     |
-| `x-ui legacy`              | 安装指定的旧版本（带提示）                         |
+| `x-ui install` / `update` / `update-dev` / `legacy` | 显示手动部署说明 |
 | `x-ui update-all-geofiles` | 更新所有 geo 文件，如有变化则重启                  |
 | `x-ui migrate-db --dsn …`  | 将 SQLite → PostgreSQL 迁移（见 [数据库](/docs/reference/database)） |
-| `x-ui install` / `uninstall` | 安装 / 卸载                                       |
+| `x-ui uninstall` | 卸载 |
 
-## 更新
+## 手动更新此分支
 
-- **稳定版：** 菜单选项 **2** 或 `x-ui update`。重新运行安装脚本
-  同样会就地更新。
-- **开发版渠道：** 菜单选项 **3** 或 `x-ui update-dev`——即滚动的
-  `dev-latest` 逐提交构建（并非稳定版）。
-- **指定的旧版本：** 菜单选项 **5**（Legacy Version）。
-
-更新会保留你的数据库和设置。在跨大版本升级前请先做一次
-[备份](/docs/operations/backup-restore)。
-
-<Callout type="info">
-  Docker 用户的更新方式不同——拉取新镜像并重新创建容器
-  （`docker compose pull && docker compose up -d`），而不是使用
-  `x-ui` 更新命令。
-</Callout>
+先备份数据库，再审核并切换到目标提交，在原 Compose 目录运行 `docker compose up -d --build`。各节点需要分别部署。
 
 ## 卸载
 

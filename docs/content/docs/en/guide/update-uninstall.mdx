@@ -1,6 +1,6 @@
 ---
 title: Update & Uninstall
-description: Manage 3x-ui with the x-ui menu and CLI — update (stable, dev, or legacy), change settings, and uninstall cleanly.
+description: Deploy a reviewed update, manage the panel with x-ui, and uninstall cleanly.
 icon: RefreshCw
 ---
 
@@ -17,11 +17,7 @@ The menu (items `0`–`28`) shows the panel/Xray status at the top, then:
 
 | #     | Item                                   | What it does                                              |
 | ----- | -------------------------------------- | --------------------------------------------------------- |
-| 1     | Install                                | (Re)install from the remote script                        |
-| 2     | Update                                 | Update to the latest **stable** release                   |
-| 3     | Update to Dev Channel (latest commit)  | Update to the rolling `dev-latest` build                  |
-| 4     | Update Menu                            | Update just the `x-ui` menu script                        |
-| 5     | Legacy Version                         | Install a specific older version (prompts for a tag)      |
+| 1–5   | Manual panel deployment                | Show deployment guidance                                  |
 | 6     | Uninstall                              | Remove 3x-ui (see below)                                  |
 | 7     | Reset Username & Password              | Set new credentials; optionally disable 2FA               |
 | 8     | Reset Web Base Path                    | Randomize the web base path                               |
@@ -62,29 +58,18 @@ For scripts and quick actions, `x-ui` also takes a subcommand directly:
 | `x-ui enable` / `disable`  | Toggle autostart on boot                            |
 | `x-ui log`                 | Tail the debug log                                  |
 | `x-ui banlog`              | Show Fail2ban ban log                               |
-| `x-ui update`              | Update to the latest stable release                 |
-| `x-ui update-dev`          | Update to the rolling `dev-latest` build            |
-| `x-ui legacy`              | Install a specific older version (prompts)          |
+| `x-ui install` / `update` / `update-dev` / `legacy` | Show manual deployment guidance |
 | `x-ui update-all-geofiles` | Update all geo files, restart if changed            |
 | `x-ui migrate-db --dsn …`  | Migrate SQLite → PostgreSQL (see [Database](/docs/reference/database)) |
-| `x-ui install` / `uninstall` | Install / uninstall                               |
+| `x-ui uninstall`           | Uninstall                               |
 
 ## Updating
 
-- **Stable:** menu option **2** or `x-ui update`. Re-running the install script
-  also updates in place.
-- **Dev channel:** menu option **3** or `x-ui update-dev` — the rolling
-  `dev-latest` per-commit build (not a stable release).
-- **A specific older version:** menu option **5** (Legacy Version).
-
-Updating preserves your database and settings. Take a
-[backup](/docs/operations/backup-restore) before a major-version jump.
-
-<Callout type="info">
-  Docker users update differently — pull the new image and recreate the
-  container (`docker compose pull && docker compose up -d`) rather than using the
-  `x-ui` update commands.
-</Callout>
+[Back up the database](/docs/operations/backup-restore), review the target
+commit of `my-3x-ui`, and open that checkout on the host. For Compose, run
+`docker compose up -d --build` with the existing volumes. For native installs,
+replace the panel binary and menu with builds from that checkout and restart the
+service. Deploy each managed node separately.
 
 ## Uninstalling
 

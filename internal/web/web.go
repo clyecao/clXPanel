@@ -18,6 +18,11 @@ import (
 	"sync"
 	"time"
 
+	"github.com/gin-contrib/gzip"
+	"github.com/gin-contrib/sessions"
+	"github.com/gin-gonic/gin"
+	"github.com/robfig/cron/v3"
+
 	"github.com/mhsanaei/3x-ui/v3/internal/amneziawgkern"
 	"github.com/mhsanaei/3x-ui/v3/internal/amneziawgnet"
 	"github.com/mhsanaei/3x-ui/v3/internal/config"
@@ -40,14 +45,9 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service/panel"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service/tgbot"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service/wechat"
+	"github.com/mhsanaei/3x-ui/v3/internal/web/session"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/websocket"
 	"github.com/mhsanaei/3x-ui/v3/internal/xray"
-
-	"github.com/gin-contrib/gzip"
-	"github.com/gin-contrib/sessions"
-	"github.com/gin-contrib/sessions/cookie"
-	"github.com/gin-gonic/gin"
-	"github.com/robfig/cron/v3"
 )
 
 //go:embed translation/*
@@ -164,7 +164,7 @@ func NewServer(subLinkProvider service.SubLinkProvider) *Server {
 
 // initRouter initializes Gin, registers middleware, templates, static
 // assets, controllers and returns the configured engine.
-func (s *Server) initRouter() (*gin.Engine, error) {
+func (s *Server) initRouter(directHTTPS bool) (*gin.Engine, error) {
 	if config.IsDebug() {
 		gin.SetMode(gin.DebugMode)
 	} else {
@@ -174,7 +174,6 @@ func (s *Server) initRouter() (*gin.Engine, error) {
 	}
 
 	engine := gin.Default()
-	directHTTPS := s.settingService.DirectHTTPSConfigured()
 	sendHSTS := directHTTPS && !config.IsSkipHSTS()
 	engine.Use(middleware.SecurityHeadersMiddleware(sendHSTS))
 
@@ -210,19 +209,19 @@ func (s *Server) initRouter() (*gin.Engine, error) {
 	// per request lets every stalled download pin its own compressor until WriteTimeout.
 	engine.Use(gzip.Gzip(gzip.DefaultCompression, gzip.WithExcludedPaths([]string{assetsBasePath})))
 
-	store := cookie.NewStore(secret)
+	minutes, err := s.settingService.GetSessionMaxAge()
+	if err != nil {
+		return nil, err
+	}
 	// Configure default session cookie options, including expiration (MaxAge)
 	sessionOptions := sessions.Options{
 		Path:     basePath,
+		MaxAge:   minutes * 60,
 		HttpOnly: true,
 		Secure:   directHTTPS,
 		SameSite: http.SameSiteLaxMode,
 	}
-	if sessionMaxAge, err := s.settingService.GetSessionMaxAge(); err == nil && sessionMaxAge > 0 {
-		sessionOptions.MaxAge = sessionMaxAge * 60 // minutes -> seconds
-	}
-	store.Options(sessionOptions)
-	engine.Use(sessions.Sessions("3x-ui", store))
+	engine.Use(session.Middleware(secret, sessionOptions))
 	engine.Use(func(c *gin.Context) {
 		c.Set("base_path", basePath)
 	})
@@ -533,10 +532,14 @@ func (s *Server) StartPanelOnly() (err error) {
 }
 
 func (s *Server) start(restartXray bool, startTgBot bool) (err error) {
-	// This is an anonymous function, no function name
+	tlsConfig, err := s.settingService.PanelTLSConfig()
+	if err != nil {
+		return fmt.Errorf("panel TLS: %w", err)
+	}
+
 	defer func() {
 		if err != nil {
-			_ = s.Stop()
+			_ = s.stop(restartXray, startTgBot)
 		}
 	}()
 
@@ -578,19 +581,11 @@ func (s *Server) start(restartXray bool, startTgBot bool) (err error) {
 		return tls.X509KeyPair(ck.CertPEM, ck.KeyPEM)
 	})
 
-	engine, err := s.initRouter()
+	engine, err := s.initRouter(tlsConfig != nil)
 	if err != nil {
 		return err
 	}
 
-	certFile, err := s.settingService.GetCertFile()
-	if err != nil {
-		return err
-	}
-	keyFile, err := s.settingService.GetKeyFile()
-	if err != nil {
-		return err
-	}
 	listen, err := s.settingService.GetListen()
 	if err != nil {
 		return err
@@ -612,33 +607,24 @@ func (s *Server) start(restartXray bool, startTgBot bool) (err error) {
 		return err
 	}
 	listener = network.NewLimitListener(listener, network.MaxPanelConns, network.MaxPanelConnsPerSource)
-	if certFile != "" || keyFile != "" {
-		cert, err := tls.LoadX509KeyPair(certFile, keyFile)
-		if err == nil {
-			c := &tls.Config{
-				Certificates: []tls.Certificate{cert},
-			}
-			// Opt-in node mTLS: when a trust CA is configured, request and verify
-			// client certs (VerifyClientCertIfGiven keeps browsers working). With
-			// no CA the listener is unchanged.
-			pool, perr := s.settingService.NodeMtlsClientCAPool()
-			switch {
-			case errors.Is(perr, service.ErrNodeMtlsTrustBundleInvalid):
-				logger.Error("Node mTLS is configured but its trust bundle will not parse, so client certificates are not accepted:", perr)
-			case perr != nil:
-				logger.Error("Node mTLS trust bundle could not be read, so client certificates are not accepted:", perr)
-			}
-			if pool != nil {
-				applyNodeMtls(c, pool)
-				logger.Info("Node mTLS enabled: verifying client certificates for the node API")
-			}
-			listener = network.NewAutoHttpsListener(listener)
-			listener = tls.NewListener(listener, c)
-			logger.Info("Web server running HTTPS on", listener.Addr())
-		} else {
-			logger.Error("Error loading certificates:", err)
-			logger.Info("Web server running HTTP on", listener.Addr())
+	if tlsConfig != nil {
+		// Opt-in node mTLS: when a trust CA is configured, request and verify
+		// client certs (VerifyClientCertIfGiven keeps browsers working). With
+		// no CA the listener is unchanged.
+		pool, perr := s.settingService.NodeMtlsClientCAPool()
+		switch {
+		case errors.Is(perr, service.ErrNodeMtlsTrustBundleInvalid):
+			logger.Error("Node mTLS is configured but its trust bundle will not parse, so client certificates are not accepted:", perr)
+		case perr != nil:
+			logger.Error("Node mTLS trust bundle could not be read, so client certificates are not accepted:", perr)
 		}
+		if pool != nil {
+			applyNodeMtls(tlsConfig, pool)
+			logger.Info("Node mTLS enabled: verifying client certificates for the node API")
+		}
+		listener = network.NewAutoHttpsListener(listener)
+		listener = tls.NewListener(listener, tlsConfig)
+		logger.Info("Web server running HTTPS on", listener.Addr())
 	} else {
 		logger.Info("Web server running HTTP on", listener.Addr())
 	}

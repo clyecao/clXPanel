@@ -43,8 +43,8 @@ interface NodeListProps {
   onDelete: (node: NodeRecord) => void;
   onProbe: (node: NodeRecord) => void;
   onToggleEnable: (node: NodeRecord, next: boolean) => void;
-  onUpdateNode: (node: NodeRecord) => void;
-  onUpdateSelected: () => void;
+  onUpdateNode?: (node: NodeRecord) => void;
+  onUpdateSelected?: () => void;
   onRestart: (node: NodeRecord, target: 'xray' | 'panel') => void;
   restartingIds?: ReadonlySet<number>;
 }
@@ -334,7 +334,7 @@ export default function NodeList({
                   onClick={() => onProbe(record)}
                 />
               </Tooltip>
-              {isUpdateEligible(record) && (
+              {onUpdateNode && isUpdateEligible(record) && (
                 <Tooltip title={t('pages.nodes.updatePanel')}>
                   <Button
                     type="text"
@@ -507,6 +507,7 @@ export default function NodeList({
         align: 'center',
         render: (_value, record) => {
           const canUpdate =
+            onUpdateNode &&
             isUpdateEligible(record) &&
             isPanelUpdateAvailable(latestVersion, record.panelVersion || '');
           return (
@@ -661,7 +662,7 @@ export default function NodeList({
         <Button icon={<SafetyCertificateOutlined aria-hidden />} onClick={onMtls}>
           {t('pages.nodes.mtls.title')}
         </Button>
-        {selectedIds.length > 0 && (
+        {onUpdateSelected && selectedIds.length > 0 && (
           <Button icon={<CloudDownloadOutlined aria-hidden />} onClick={onUpdateSelected}>
             {t('pages.nodes.updateSelected', { count: selectedIds.length })}
           </Button>
@@ -747,7 +748,7 @@ export default function NodeList({
                                 ),
                                 onClick: () => onProbe(record),
                               },
-                              ...(isUpdateEligible(record)
+                              ...(onUpdateNode && isUpdateEligible(record)
                                 ? [
                                     {
                                       key: 'update',

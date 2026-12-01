@@ -124,9 +124,6 @@
           "ldapInboundTags": {
             "type": "string"
           },
-          "ldapInsecureSkipVerify": {
-            "type": "boolean"
-          },
           "ldapInvertFlag": {
             "type": "boolean"
           },
@@ -727,7 +724,6 @@
           "ldapFlagField",
           "ldapHost",
           "ldapInboundTags",
-          "ldapInsecureSkipVerify",
           "ldapInvertFlag",
           "ldapPassword",
           "ldapPort",
@@ -1030,9 +1026,6 @@
           },
           "ldapInboundTags": {
             "type": "string"
-          },
-          "ldapInsecureSkipVerify": {
-            "type": "boolean"
           },
           "ldapInvertFlag": {
             "type": "boolean"
@@ -1644,7 +1637,6 @@
           "ldapFlagField",
           "ldapHost",
           "ldapInboundTags",
-          "ldapInsecureSkipVerify",
           "ldapInvertFlag",
           "ldapPassword",
           "ldapPort",
@@ -6447,7 +6439,7 @@
         "tags": [
           "Authentication"
         ],
-        "summary": "Clear the session cookie. Requires the CSRF header for browser sessions.",
+        "summary": "Revoke the current browser login on the server and clear its cookie. Requires the CSRF header.",
         "operationId": "post_logout",
         "responses": {
           "200": {
@@ -8242,7 +8234,7 @@
         "tags": [
           "Server"
         ],
-        "summary": "Check whether a newer 3x-ui release is available on GitHub.",
+        "summary": "Return the installed panel version and the manual update channel.",
         "operationId": "get_panel_api_server_getPanelUpdateInfo",
         "responses": {
           "200": {
@@ -8272,7 +8264,7 @@
         "tags": [
           "Server"
         ],
-        "summary": "Report the outcome of the most recently launched panel self-update (see POST updatePanel). Compare the returned runId against the one updatePanel returned to tell this run apart from a stale result.",
+        "summary": "Read the last recorded update status, when available.",
         "operationId": "get_panel_api_server_getUpdateStatus",
         "responses": {
           "200": {
@@ -8823,24 +8815,8 @@
         "tags": [
           "Server"
         ],
-        "summary": "Self-update the panel to the latest version. The server restarts on success. Bearer-token callers need admin or node-admin scope.",
+        "summary": "Compatibility endpoint. Panel updates require manual deployment of this fork.",
         "operationId": "post_panel_api_server_updatePanel",
-        "requestBody": {
-          "required": false,
-          "content": {
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "dev": {
-                    "type": "boolean",
-                    "description": "Override this run's channel. Omit to use the panel's configured channel."
-                  }
-                }
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
             "description": "Successful response",
@@ -8859,10 +8835,8 @@
                   }
                 },
                 "example": {
-                  "success": true,
-                  "obj": {
-                    "runId": "1735689600123456789"
-                  }
+                  "success": false,
+                  "msg": "Panel updates require manual deployment."
                 }
               }
             }
@@ -8875,27 +8849,8 @@
         "tags": [
           "Server"
         ],
-        "summary": "Toggle the panel update channel between stable and the rolling per-commit dev release. Only effective on dev builds.",
+        "summary": "Compatibility endpoint. Panel updates require manual deployment of this fork.",
         "operationId": "post_panel_api_server_setUpdateChannel",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "dev": {
-                    "type": "boolean",
-                    "description": "true = dev channel, false = stable."
-                  }
-                },
-                "required": [
-                  "dev"
-                ]
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
             "description": "Successful response",
@@ -8912,6 +8867,10 @@
                     },
                     "obj": {}
                   }
+                },
+                "example": {
+                  "success": false,
+                  "msg": "Panel updates require manual deployment."
                 }
               }
             }
@@ -14620,26 +14579,8 @@
         "tags": [
           "Nodes"
         ],
-        "summary": "Trigger the official panel self-updater on each given node (downloads the latest release and restarts). Only enabled, online nodes are updated; offline/disabled ones are reported as skipped. Set \"dev\": true to move the nodes to the rolling per-commit dev channel instead of the latest stable release. Returns a per-node result list.",
+        "summary": "Compatibility endpoint. Panel updates require manual deployment of this fork.",
         "operationId": "post_panel_api_nodes_updatePanel",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              },
-              "example": {
-                "ids": [
-                  1,
-                  2,
-                  3
-                ],
-                "dev": false
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
             "description": "Successful response",
@@ -14658,20 +14599,8 @@
                   }
                 },
                 "example": {
-                  "success": true,
-                  "obj": [
-                    {
-                      "id": 1,
-                      "name": "de-1",
-                      "ok": true
-                    },
-                    {
-                      "id": 2,
-                      "name": "fr-1",
-                      "ok": false,
-                      "error": "node is offline"
-                    }
-                  ]
+                  "success": false,
+                  "msg": "Panel updates require manual deployment."
                 }
               }
             }
@@ -16401,7 +16330,7 @@
         "tags": [
           "Settings"
         ],
-        "summary": "Change the panel admin username and password. Requires the current credentials for verification. The session is refreshed with the new values on success.",
+        "summary": "Change the administrator credentials and invalidate earlier logins. Supply the current credentials and a TOTP code if enabled. The authenticator is preserved.",
         "operationId": "post_panel_api_setting_updateUser",
         "requestBody": {
           "required": true,
@@ -16417,6 +16346,10 @@
                   "oldPassword": {
                     "type": "string",
                     "description": "Current admin password."
+                  },
+                  "twoFactorCode": {
+                    "type": "string",
+                    "description": "Current TOTP code when enabled."
                   },
                   "newUsername": {
                     "type": "string",
@@ -16473,7 +16406,7 @@
         ],
         "summary": "Restart the entire 3x-ui process after a 3-second grace period. The connection drops immediately; the panel comes back online ~5-10 seconds later.",
         "operationId": "post_panel_api_setting_restartPanel",
-        "description": "The answer names the listener that took the call (port, tls) and the one the restarted panel opens (nextPort, nextTls), with XUI_PORT and an unloadable certificate pair already applied. A client reaching the panel through a proxy or a port mapping compares port and tls with the address it used, and follows a change only where they match.",
+        "description": "The answer names the listener that took the call (port, tls) and the one the restarted panel opens (nextPort, nextTls), including any XUI_PORT override. Invalid certificate settings prevent the restart. A client reaching the panel through a proxy or a port mapping compares port and tls with the address it used, and follows a change only where they match.",
         "responses": {
           "200": {
             "description": "Successful response",

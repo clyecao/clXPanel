@@ -4,7 +4,16 @@ import (
 	"crypto/tls"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
+	"time"
+
+	"github.com/gin-gonic/gin"
+	ws "github.com/gorilla/websocket"
+
+	"github.com/mhsanaei/3x-ui/v3/internal/web/service/panel"
+	"github.com/mhsanaei/3x-ui/v3/internal/web/session"
+	"github.com/mhsanaei/3x-ui/v3/internal/web/websocket"
 )
 
 // Cookies do not separate ports or schemes, so another service on the panel's host name
@@ -38,5 +47,52 @@ func TestCheckSameOriginComparesSchemeAndPort(t *testing.T) {
 		if got := checkSameOrigin(req); got != tc.want {
 			t.Errorf("%s: checkSameOrigin(Host %q, Origin %q) = %v, want %v", tc.name, tc.host, tc.origin, got, tc.want)
 		}
+	}
+}
+
+func TestWebSocketStopsSendingAfterLogout(t *testing.T) {
+	engine, _ := newAPIAuthTestEngine(t)
+	hub := websocket.NewHub()
+	go hub.Run()
+	defer hub.Stop()
+	engine.GET("/ws", NewWebSocketController(panel.NewWebSocketService(hub)).HandleWebSocket)
+	engine.POST("/test-logout", func(c *gin.Context) {
+		if err := session.ClearSession(c); err != nil {
+			c.Status(http.StatusInternalServerError)
+		}
+	})
+	server := httptest.NewServer(engine)
+	defer server.Close()
+
+	login := httptest.NewRecorder()
+	engine.ServeHTTP(login, httptest.NewRequest(http.MethodGet, "/test-login", nil))
+	req := httptest.NewRequest(http.MethodPost, "/test-logout", nil)
+	for _, cookie := range login.Result().Cookies() {
+		req.AddCookie(cookie)
+	}
+	conn, _, err := ws.DefaultDialer.Dial("ws"+strings.TrimPrefix(server.URL, "http")+"/ws", req.Header)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	deadline := time.Now().Add(5 * time.Second)
+	for hub.GetClientCount() == 0 && time.Now().Before(deadline) {
+		time.Sleep(time.Millisecond)
+	}
+	if err := conn.SetReadDeadline(deadline); err != nil {
+		t.Fatal(err)
+	}
+	hub.Broadcast(websocket.MessageTypeStatus, "before logout")
+	if _, _, err := conn.ReadMessage(); err != nil {
+		t.Fatal(err)
+	}
+	logout := httptest.NewRecorder()
+	engine.ServeHTTP(logout, req)
+	if logout.Code != http.StatusOK {
+		t.Fatalf("logout status %d", logout.Code)
+	}
+	hub.Broadcast(websocket.MessageTypeStatus, "after logout")
+	if _, _, err := conn.ReadMessage(); !ws.IsCloseError(err, ws.CloseNoStatusReceived) {
+		t.Fatalf("expected socket to close before sending the next status, got %v", err)
 	}
 }

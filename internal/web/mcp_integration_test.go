@@ -47,7 +47,7 @@ func newMCPTestServer(t *testing.T) *httptest.Server {
 		s.cancel()
 		global.SetWebServer(previous)
 	})
-	engine, err := s.initRouter()
+	engine, err := s.initRouter(false)
 	if err != nil {
 		t.Fatalf("init router: %v", err)
 	}

@@ -64,13 +64,11 @@ _openapi:
       title: List Xray binary versions available for install on this host.
       url: '#list-xray-binary-versions-available-for-install-on-this-host'
     - depth: 2
-      title: Check whether a newer 3x-ui release is available on GitHub.
-      url: '#check-whether-a-newer-3x-ui-release-is-available-on-github'
+      title: Return the installed panel version and the manual update channel.
+      url: '#return-the-installed-panel-version-and-the-manual-update-channel'
     - depth: 2
-      title: Report the outcome of the most recently launched panel self-update (see
-        POST updatePanel). Compare the returned runId against the one
-        updatePanel returned to tell this run apart from a stale result.
-      url: '#report-the-outcome-of-the-most-recently-launched-panel-self-update-see-post-updatepanel-compare-the-returned-runid-against-the-one-updatepanel-returned-to-tell-this-run-apart-from-a-stale-result'
+      title: Read the last recorded update status, when available.
+      url: '#read-the-last-recorded-update-status-when-available'
     - depth: 2
       title: Return the assembled Xray config that’s currently running on this host.
       url: '#return-the-assembled-xray-config-thats-currently-running-on-this-host'
@@ -124,13 +122,13 @@ _openapi:
         newest release.
       url: '#download-and-install-the-specified-xray-version-pass-latest-for-the-newest-release'
     - depth: 2
-      title: Self-update the panel to the latest version. The server restarts on
-        success. Bearer-token callers need admin or node-admin scope.
-      url: '#self-update-the-panel-to-the-latest-version-the-server-restarts-on-success-bearer-token-callers-need-admin-or-node-admin-scope'
+      title: Compatibility endpoint. Panel updates require manual deployment of this
+        fork.
+      url: '#compatibility-endpoint-panel-updates-require-manual-deployment-of-this-fork'
     - depth: 2
-      title: Toggle the panel update channel between stable and the rolling per-commit
-        dev release. Only effective on dev builds.
-      url: '#toggle-the-panel-update-channel-between-stable-and-the-rolling-per-commit-dev-release-only-effective-on-dev-builds'
+      title: Compatibility endpoint. Panel updates require manual deployment of this
+        fork.
+      url: '#compatibility-endpoint-panel-updates-require-manual-deployment-of-this-fork-1'
     - depth: 2
       title: Refresh the default GeoIP / GeoSite data files. Use the /:fileName
         variant to update one file.
@@ -237,12 +235,10 @@ _openapi:
         id: time-series-of-observatory-probe-results-for-one-outbound-tag-same-t-v-shape-as-the-other-history-endpoints
       - content: List Xray binary versions available for install on this host.
         id: list-xray-binary-versions-available-for-install-on-this-host
-      - content: Check whether a newer 3x-ui release is available on GitHub.
-        id: check-whether-a-newer-3x-ui-release-is-available-on-github
-      - content: Report the outcome of the most recently launched panel self-update (see
-          POST updatePanel). Compare the returned runId against the one
-          updatePanel returned to tell this run apart from a stale result.
-        id: report-the-outcome-of-the-most-recently-launched-panel-self-update-see-post-updatepanel-compare-the-returned-runid-against-the-one-updatepanel-returned-to-tell-this-run-apart-from-a-stale-result
+      - content: Return the installed panel version and the manual update channel.
+        id: return-the-installed-panel-version-and-the-manual-update-channel
+      - content: Read the last recorded update status, when available.
+        id: read-the-last-recorded-update-status-when-available
       - content: Return the assembled Xray config that’s currently running on this host.
         id: return-the-assembled-xray-config-thats-currently-running-on-this-host
       - content: 'Stream a full database backup as an attachment: the SQLite .db file on
@@ -282,12 +278,12 @@ _openapi:
       - content: Download and install the specified Xray version. Pass "latest" for the
           newest release.
         id: download-and-install-the-specified-xray-version-pass-latest-for-the-newest-release
-      - content: Self-update the panel to the latest version. The server restarts on
-          success. Bearer-token callers need admin or node-admin scope.
-        id: self-update-the-panel-to-the-latest-version-the-server-restarts-on-success-bearer-token-callers-need-admin-or-node-admin-scope
-      - content: Toggle the panel update channel between stable and the rolling
-          per-commit dev release. Only effective on dev builds.
-        id: toggle-the-panel-update-channel-between-stable-and-the-rolling-per-commit-dev-release-only-effective-on-dev-builds
+      - content: Compatibility endpoint. Panel updates require manual deployment of this
+          fork.
+        id: compatibility-endpoint-panel-updates-require-manual-deployment-of-this-fork
+      - content: Compatibility endpoint. Panel updates require manual deployment of this
+          fork.
+        id: compatibility-endpoint-panel-updates-require-manual-deployment-of-this-fork-1
       - content: Refresh the default GeoIP / GeoSite data files. Use the /:fileName
           variant to update one file.
         id: refresh-the-default-geoip--geosite-data-files-use-the-filename-variant-to-update-one-file

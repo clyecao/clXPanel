@@ -3,62 +3,99 @@ package session
 import (
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"testing"
-
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
+	"time"
 
 	"github.com/gin-contrib/sessions"
-	"github.com/gin-contrib/sessions/cookie"
 	"github.com/gin-gonic/gin"
+
+	"github.com/mhsanaei/3x-ui/v3/internal/database"
+	"github.com/mhsanaei/3x-ui/v3/internal/database/dbtest"
+	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
+	"github.com/mhsanaei/3x-ui/v3/internal/util/crypto"
 )
 
-func TestSetLoginUserStoresOnlyUserID(t *testing.T) {
-	gin.SetMode(gin.TestMode)
-	router := gin.New()
-	router.Use(sessions.Sessions(sessionCookieName, cookie.NewStore([]byte("01234567890123456789012345678901"))))
-	router.GET("/", func(c *gin.Context) {
-		if err := SetLoginUser(c, &model.User{Id: 7, Username: "admin", Password: "hash"}); err != nil {
-			t.Fatal(err)
-		}
-		got := sessions.Default(c).Get(loginUserKey)
-		if got != 7 {
-			t.Fatalf("stored session payload = %#v, want user id only", got)
-		}
-		c.Status(http.StatusNoContent)
-	})
-
-	rec := httptest.NewRecorder()
-	req := httptest.NewRequest(http.MethodGet, "/", nil)
-	router.ServeHTTP(rec, req)
-	if rec.Code != http.StatusNoContent {
-		t.Fatalf("status = %d, want %d", rec.Code, http.StatusNoContent)
+func loginTestRouter(t *testing.T) (*gin.Engine, model.User) {
+	t.Helper()
+	dbtest.InitDB(t, filepath.Join(t.TempDir(), "session.db"))
+	var user model.User
+	if err := database.GetDB().First(&user).Error; err != nil {
+		t.Fatal(err)
 	}
+	router := gin.New()
+	router.Use(Middleware([]byte("01234567890123456789012345678901"), sessions.Options{Path: "/", MaxAge: 60}))
+	return router, user
 }
 
-func TestSessionUserIDSupportsLegacyUserPayload(t *testing.T) {
-	id, ok := sessionUserID(model.User{Id: 11, Username: "admin", Password: "hash"})
-	if !ok || id != 11 {
-		t.Fatalf("legacy session payload resolved to (%d, %v), want (11, true)", id, ok)
+func TestLoginSessionLifecycle(t *testing.T) {
+	router, user := loginTestRouter(t)
+	var tokens []string
+	var validators []func() bool
+	router.POST("/login", func(c *gin.Context) {
+		if err := SetLoginUser(c, &user); err != nil {
+			t.Fatal(err)
+		}
+		s := sessions.Default(c)
+		token, ok := s.Get(loginSessionKey).(string)
+		if !ok || token == "" || s.Get("LOGIN_USER") != nil {
+			t.Fatal("expected an opaque login identifier")
+		}
+		tokens = append(tokens, token)
+		validators = append(validators, LoginValidator(c))
+	})
+	router.POST("/logout", func(c *gin.Context) {
+		if err := ClearSession(c); err != nil {
+			t.Fatal(err)
+		}
+	})
+	router.GET("/", func(c *gin.Context) {
+		if !IsLogin(c) {
+			c.Status(http.StatusUnauthorized)
+		}
+	})
+	request := func(method, path string, cookie *http.Cookie) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(method, path, nil)
+		if cookie != nil {
+			req.AddCookie(cookie)
+		}
+		w := httptest.NewRecorder()
+		router.ServeHTTP(w, req)
+		return w
 	}
-	id, ok = sessionUserID(&model.User{Id: 12, Username: "admin", Password: "hash"})
-	if !ok || id != 12 {
-		t.Fatalf("legacy pointer session payload resolved to (%d, %v), want (12, true)", id, ok)
+	first := request("POST", "/login", nil).Result().Cookies()[0]
+	second := request("POST", "/login", nil).Result().Cookies()[0]
+	var login model.LoginSession
+	db := database.GetDB()
+	if err := db.First(&login, "token_hash = ?", crypto.HashTokenSHA256(tokens[1])).Error; err != nil {
+		t.Fatal(err)
+	}
+	if left := login.ExpiresAt - time.Now().Unix(); left < 58 || left > 60 || second.MaxAge != 60 {
+		t.Fatal("cookie and server expiry must use the configured duration")
+	}
+	request("POST", "/logout", first)
+	if validators[0]() || !validators[1]() || request("GET", "/", first).Code != http.StatusUnauthorized || request("GET", "/", second).Code != http.StatusOK {
+		t.Fatal("logout must revoke exactly one login")
+	}
+	if err := db.Model(&login).Update("expires_at", time.Now().Unix()).Error; err != nil {
+		t.Fatal(err)
+	}
+	if validators[1]() || request("GET", "/", second).Code != http.StatusUnauthorized {
+		t.Fatal("expired session accepted")
 	}
 }
 
 // Anyone can fetch an anonymous session with its CSRF token and plant that cookie in a
 // browser from a sibling host; the token must not survive the login it was planted for.
 func TestSetLoginUserReplacesThePreLoginCSRFToken(t *testing.T) {
-	gin.SetMode(gin.TestMode)
-	router := gin.New()
-	router.Use(sessions.Sessions(sessionCookieName, cookie.NewStore([]byte("01234567890123456789012345678901"))))
+	router, user := loginTestRouter(t)
 	var planted, afterLogin string
 	router.GET("/csrf", func(c *gin.Context) {
 		planted, _ = EnsureCSRFToken(c)
 		c.Status(http.StatusNoContent)
 	})
 	router.GET("/login", func(c *gin.Context) {
-		if err := SetLoginUser(c, &model.User{Id: 7}); err != nil {
+		if err := SetLoginUser(c, &user); err != nil {
 			t.Fatal(err)
 		}
 		afterLogin, _ = EnsureCSRFToken(c)
