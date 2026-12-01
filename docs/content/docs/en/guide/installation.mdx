@@ -4,18 +4,18 @@ description: Build and install this fork from a reviewed checkout with Docker Co
 icon: Download
 ---
 
-3x-ui runs on a wide range of Linux distributions — Ubuntu, Debian, Armbian,
+clXpanel runs on a wide range of Linux distributions — Ubuntu, Debian, Armbian,
 Fedora, CentOS, RHEL, AlmaLinux, Rocky Linux, Oracle Linux, Amazon Linux,
 Virtuozzo, Arch, Manjaro, openSUSE (Tumbleweed/Leap), Alpine — and Windows,
 across `amd64`, `386`, `arm64`, `armv7`, `armv6`, `armv5`, and `s390x`.
 
 ## Install this fork
 
-Clone the [main branch](https://github.com/clyecao/3x-ui/tree/main) on the server and build the panel with Docker Compose.
+Clone the [main branch](https://github.com/clyecao/clXPanel/tree/main) on the server and build the panel with Docker Compose.
 
 ```bash
-git clone --branch main --single-branch https://github.com/clyecao/3x-ui.git &&
-  cd 3x-ui &&
+git clone --branch main --single-branch https://github.com/clyecao/clXPanel.git &&
+  cd clXPanel &&
   docker compose up -d --build
 ```
 
@@ -38,15 +38,6 @@ You pick the storage backend at install time:
 
 See [Database](/docs/reference/database) for details and SQLite→PostgreSQL
 migration.
-
-## Upstream tooling
-
-The standalone `install.sh` and `update.sh` deploy the original upstream
-distribution. To use them intentionally, supply a stable `vX.Y.Z` argument,
-the release's full source commit in `XUI_UPSTREAM_COMMIT`, and a trusted
-SHA-256 of the archive for your platform in `XUI_UPSTREAM_SHA256`.
-Get both pins through an independent trusted channel. The scripts also require
-the published checksum to match the archive.
 
 ## Next steps
 

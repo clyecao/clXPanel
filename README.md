@@ -1,25 +1,18 @@
-[English](/README.md) | [فارسی](/README.fa_IR.md) | [العربية](/README.ar_EG.md) | [中文](/README.zh_CN.md) | [Español](/README.es_ES.md) | [Русский](/README.ru_RU.md) | [Türkçe](/README.tr_TR.md)
+<h1 align="center">clXpanel</h1>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./media/3x-ui-dark.png">
-    <img alt="3x-ui" src="./media/3x-ui-light.png">
-  </picture>
-</p>
-
-<p align="center">
-  <a href="https://github.com/clyecao/3x-ui/tree/main"><img src="https://img.shields.io/badge/source-main-24292f" alt="Source"></a>
-  <a href="https://github.com/clyecao/3x-ui/actions"><img src="https://img.shields.io/badge/GitHub-Actions-2088ff" alt="Build workflows"></a>
-  <a href="https://github.com/clyecao/3x-ui/commits/main"><img src="https://img.shields.io/badge/history-commits-555" alt="Changes"></a>
-  <a href="https://github.com/clyecao/3x-ui/releases"><img src="https://img.shields.io/badge/GitHub-Releases-555" alt="Releases"></a>
+  <a href="https://github.com/clyecao/clXPanel/tree/main"><img src="https://img.shields.io/badge/source-main-24292f" alt="Source"></a>
+  <a href="https://github.com/clyecao/clXPanel/actions"><img src="https://img.shields.io/badge/GitHub-Actions-2088ff" alt="Build workflows"></a>
+  <a href="https://github.com/clyecao/clXPanel/commits/main"><img src="https://img.shields.io/badge/history-commits-555" alt="Changes"></a>
+  <a href="https://github.com/clyecao/clXPanel/releases"><img src="https://img.shields.io/badge/GitHub-Releases-555" alt="Releases"></a>
   <a href="go.mod"><img src="https://img.shields.io/badge/Go-go.mod-00add8" alt="Go module"></a>
   <a href="https://www.gnu.org/licenses/gpl-3.0.en.html"><img src="https://img.shields.io/badge/license-GPL%20V3-blue.svg?longCache=true" alt="License"></a>
-  <a href="docs/content/docs/en"><img src="https://img.shields.io/badge/docs-3x--ui-22d3ee" alt="Documentation"></a>
+  <a href="docs/content/docs/en"><img src="https://img.shields.io/badge/docs-clXpanel-22d3ee" alt="Documentation"></a>
 </p>
 
-**3X-UI** is an advanced, open-source web control panel for managing [Xray-core](https://github.com/XTLS/Xray-core) servers. It provides a clean, multi-language interface for deploying, configuring, and monitoring a wide range of proxy and VPN protocols — from a single VPS to multi-node deployments.
+**clXpanel** is an advanced, open-source web control panel for managing [Xray-core](https://github.com/XTLS/Xray-core) servers. It provides a clean, multi-language interface for deploying, configuring, and monitoring a wide range of proxy and VPN protocols — from a single VPS to multi-node deployments.
 
-Built as an enhanced fork of the original X-UI project, 3X-UI adds broader protocol support, improved stability, per-client traffic accounting, and many quality-of-life features.
+Built as an enhanced fork of the original X-UI project, clXpanel adds broader protocol support, improved stability, per-client traffic accounting, and many quality-of-life features.
 
 > [!IMPORTANT]
 > This project is intended for personal use only. Please do not use it for illegal purposes or in a production environment.
@@ -39,7 +32,7 @@ Built as an enhanced fork of the original X-UI project, 3X-UI adds broader proto
 - **Built-in subscription server** — raw, JSON, and Clash output, auto-selected from the client's User-Agent, plus [custom page templates](docs/custom-subscription-templates.md).
 - **Telegram and Discord bots** for remote monitoring and management.
 - **RESTful API** with scoped, optionally expiring tokens and an in-panel API reference.
-- **Installable panel (PWA)** — pin 3X-UI to a desktop or phone home screen.
+- **Installable panel (PWA)** — pin clXpanel to a desktop or phone home screen.
 - **Flexible storage** — SQLite (default) or PostgreSQL.
 - **14 UI languages** with dark and light themes.
 - **Fail2ban integration** for enforcing per-client IP limits.
@@ -79,7 +72,7 @@ Use Bash and GitHub CLI (`gh`) on the server. Sign in with an account that can r
 
 ```bash
 gh auth login
-gh release download v3.12.0-fork.1 --repo clyecao/3x-ui --pattern install.sh &&
+gh release download v3.12.0-fork.1 --repo clyecao/clXPanel --pattern install.sh &&
   bash ./install.sh
 ```
 
@@ -90,8 +83,8 @@ Run the script as the signed-in user. It downloads the package for your CPU, ver
 On a server with Git, Docker and the Compose plugin, clone the fork and build it locally.
 
 ```bash
-git clone --branch main --single-branch https://github.com/clyecao/3x-ui.git &&
-  cd 3x-ui &&
+git clone --branch main --single-branch https://github.com/clyecao/clXPanel.git &&
+  cd clXPanel &&
   docker compose up -d --build
 ```
 
@@ -109,16 +102,6 @@ git remote set-branches origin main &&
   docker compose up -d --build
 ```
 
-### Install a pinned upstream release on Linux
-
-To install an upstream version, use binaries from [upstream MHSanaei/3x-ui releases](https://github.com/MHSanaei/3x-ui/releases). From the cloned directory, set `TAG` to a stable release tag (`vX.Y.Z`), `COMMIT` to its full 40-character commit hash, and `SHA256` to the independently verified SHA-256 of the Linux archive for your CPU architecture.
-
-```bash
-sudo env XUI_UPSTREAM_COMMIT="$COMMIT" XUI_UPSTREAM_SHA256="$SHA256" bash ./install.sh "$TAG"
-```
-
-For an unattended install, add `XUI_NONINTERACTIVE=1` immediately after `sudo env`. The installer writes newly generated credentials to `/etc/x-ui/install-result.env` (mode `0600`). Run `sudo x-ui` to open the management menu.
-
 ## Supported Platforms
 
 **Operating systems:** Ubuntu, Debian, Armbian, Fedora, CentOS, RHEL, AlmaLinux, Rocky Linux, Oracle Linux, Amazon Linux, Virtuozzo, Arch, Manjaro, Parch, openSUSE (Tumbleweed / Leap), Alpine, and Windows.
@@ -127,7 +110,7 @@ For an unattended install, add `XUI_NONINTERACTIVE=1` immediately after `sudo en
 
 ## Database Options
 
-3X-UI supports two backends, chosen during the install:
+clXpanel supports two backends, chosen during the install:
 
 - **SQLite** (default) — a single file at `/etc/x-ui/x-ui.db`. Zero setup, ideal for small and medium deployments.
 - **PostgreSQL** — recommended for high client counts or multi-node setups. The installer can install PostgreSQL locally for you, or accept a DSN to an existing server.

@@ -4,18 +4,18 @@ description: نصب این شاخه — Docker Compose
 icon: Download
 ---
 
-‏3x-ui روی طیف گسترده‌ای از توزیع‌های Linux اجرا می‌شود — Ubuntu، Debian، Armbian،
+‏clXpanel روی طیف گسترده‌ای از توزیع‌های Linux اجرا می‌شود — Ubuntu، Debian، Armbian،
 Fedora، CentOS، RHEL، AlmaLinux، Rocky Linux، Oracle Linux، Amazon Linux،
 Virtuozzo، Arch، Manjaro، openSUSE (Tumbleweed/Leap)، Alpine — و همچنین Windows،
 روی معماری‌های `amd64`، `386`، `arm64`، `armv7`، `armv6`، `armv5` و `s390x`.
 
 ## نصب این شاخه
 
-[شاخهٔ main](https://github.com/clyecao/3x-ui/tree/main) را روی سرور دریافت کنید و پنل را با Docker Compose بسازید و اجرا کنید. نشانی پیش‌فرض پنل `127.0.0.1:2053` است.
+[شاخهٔ main](https://github.com/clyecao/clXPanel/tree/main) را روی سرور دریافت کنید و پنل را با Docker Compose بسازید و اجرا کنید. نشانی پیش‌فرض پنل `127.0.0.1:2053` است.
 
 ```bash
-git clone --branch main --single-branch https://github.com/clyecao/3x-ui.git &&
-  cd 3x-ui &&
+git clone --branch main --single-branch https://github.com/clyecao/clXPanel.git &&
+  cd clXPanel &&
   docker compose up -d --build
 ```
 
@@ -29,10 +29,6 @@ git clone --branch main --single-branch https://github.com/clyecao/3x-ui.git &&
 
 برای جزئیات و مهاجرت SQLite→PostgreSQL به [پایگاه‌داده](/docs/reference/database)
 مراجعه کنید.
-
-## روش‌های نصب پروژهٔ بالادستی
-
-برای نصب نسخهٔ بالادستی با `install.sh` یا `update.sh`، برچسب نسخهٔ پایدار، شناسهٔ کامل `XUI_UPSTREAM_COMMIT` و مقدار `XUI_UPSTREAM_SHA256` بایگانی را از منبع قابل اعتماد و مستقلی تهیه کنید.
 
 ## گام‌های بعدی
 

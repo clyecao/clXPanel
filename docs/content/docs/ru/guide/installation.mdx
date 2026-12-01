@@ -4,18 +4,18 @@ description: Установка этой ветки — Docker Compose
 icon: Download
 ---
 
-3x-ui работает на широком спектре дистрибутивов Linux — Ubuntu, Debian, Armbian,
+clXpanel работает на широком спектре дистрибутивов Linux — Ubuntu, Debian, Armbian,
 Fedora, CentOS, RHEL, AlmaLinux, Rocky Linux, Oracle Linux, Amazon Linux,
 Virtuozzo, Arch, Manjaro, openSUSE (Tumbleweed/Leap), Alpine — а также в Windows,
 на архитектурах `amd64`, `386`, `arm64`, `armv7`, `armv6`, `armv5` и `s390x`.
 
 ## Установка этой ветки
 
-Клонируйте [ветку main](https://github.com/clyecao/3x-ui/tree/main) на сервере и запустите сборку с Docker Compose. По умолчанию панель доступна на `127.0.0.1:2053`.
+Клонируйте [ветку main](https://github.com/clyecao/clXPanel/tree/main) на сервере и запустите сборку с Docker Compose. По умолчанию панель доступна на `127.0.0.1:2053`.
 
 ```bash
-git clone --branch main --single-branch https://github.com/clyecao/3x-ui.git &&
-  cd 3x-ui &&
+git clone --branch main --single-branch https://github.com/clyecao/clXPanel.git &&
+  cd clXPanel &&
   docker compose up -d --build
 ```
 
@@ -30,10 +30,6 @@ git clone --branch main --single-branch https://github.com/clyecao/3x-ui.git &&
   предоставленный вами DSN.
 
 Подробности и миграцию SQLite→PostgreSQL см. в разделе [База данных](/docs/reference/database).
-
-## Инструкции для исходного проекта
-
-Для установки исходного upstream-релиза скрипты `install.sh` и `update.sh` требуют тег стабильной версии, полный `XUI_UPSTREAM_COMMIT` и `XUI_UPSTREAM_SHA256` архива, полученные по независимому доверенному каналу.
 
 ## Дальнейшие шаги
 
