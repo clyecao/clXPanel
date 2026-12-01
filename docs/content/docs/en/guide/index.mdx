@@ -1,17 +1,17 @@
 ---
-title: Meet clXpanel
+title: Meet clXPanel
 description: Manage proxy servers, clients, and subscriptions from a web browser.
 icon: Info
 ---
 
-**clXpanel** stores your settings and generates the configuration for the proxy engine. You can manage protocols, certificates, clients, and subscriptions in your browser.
+**clXPanel** stores your settings and generates the configuration for the proxy engine. You can manage protocols, certificates, clients, and subscriptions in your browser.
 
 ## How the pieces fit together
 
 <Mermaid
   chart={`
 flowchart LR
-  Admin["Admin browser"] -->|HTTPS panel| Panel["clXpanel panel"]
+  Admin["Admin browser"] -->|HTTPS panel| Panel["clXPanel panel"]
   Panel -->|writes config, reloads| Engine["Proxy engine"]
   Panel --- DB[("SQLite or PostgreSQL")]
   Clients["Client apps"] -->|VLESS / VMess / Trojan / ...| Engine

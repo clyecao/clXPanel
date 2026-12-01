@@ -1,5 +1,5 @@
 ---
-title: 认识 clXpanel
+title: 认识 clXPanel
 description: 在浏览器中管理代理服务器、客户端和订阅。
 icon: Info
 ---
@@ -11,7 +11,7 @@ icon: Info
 <Mermaid
   chart={`
 flowchart LR
-  Admin["Admin browser"] -->|HTTPS panel| Panel["clXpanel panel"]
+  Admin["Admin browser"] -->|HTTPS panel| Panel["clXPanel panel"]
   Panel -->|writes config, reloads| Engine["Proxy engine"]
   Panel --- DB[("SQLite or PostgreSQL")]
   Clients["Client apps"] -->|VLESS / VMess / Trojan / ...| Engine

@@ -1,4 +1,4 @@
-export const appName = 'clXpanel';
+export const appName = 'clXPanel';
 export const appTagline = 'Manage proxy servers, clients, and subscriptions from a web browser';
 
 export const docsRoute = '/docs';
@@ -9,7 +9,7 @@ export const docsContentRoute = '/llms.mdx/docs';
 // build-time star/release stats, and install commands.
 export const productRepo = {
   user: 'clyecao',
-  repo: '3x-ui',
+  repo: 'clXPanel',
   branch: 'main',
 };
 

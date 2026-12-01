@@ -1,13 +1,13 @@
-<h1 align="center">clXpanel Documentation</h1>
+<h1 align="center">clXPanel Documentation</h1>
 
 <p align="center">
   Documentation and product site for
-  <a href="https://github.com/clyecao/clXPanel/tree/main"><b>clXpanel</b></a> —
+  <a href="https://github.com/clyecao/clXPanel/tree/main"><b>clXPanel</b></a> —
   a web panel for managing proxy servers.
 </p>
 
 <p align="center">
-  <a href="content/docs/en"><img src="https://img.shields.io/badge/docs-clXpanel-22d3ee?style=flat-square" alt="Documentation" /></a>
+  <a href="content/docs/en"><img src="https://img.shields.io/badge/docs-clXPanel-22d3ee?style=flat-square" alt="Documentation" /></a>
   <a href="https://github.com/clyecao/clXPanel/actions/workflows/docs-ci.yml"><img src="https://github.com/clyecao/clXPanel/actions/workflows/docs-ci.yml/badge.svg" alt="CI" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="License: GPL-3.0" /></a>
   <img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js" alt="Next.js 16" />
@@ -22,7 +22,7 @@
 
 ## Overview
 
-This directory (`docs/` in the [clXpanel](https://github.com/clyecao/clXPanel/tree/main) monorepo) contains
+This directory (`docs/` in the [clXPanel](https://github.com/clyecao/clXPanel/tree/main) monorepo) contains
 the source for the [documentation](content/docs/en) — a static-first documentation and
 marketing site built with [Fumadocs](https://fumadocs.dev) on Next.js. It has **no backend,
 no database, and no auth**: every page is prerendered and every tool runs entirely in the
@@ -30,7 +30,7 @@ browser.
 
 ## What's inside
 
-The documentation walks you through clXpanel from first install to day-to-day operation:
+The documentation walks you through clXPanel from first install to day-to-day operation:
 
 - **Getting Started** — installation, first login, and updating or uninstalling the panel.
 - **Configuration** — the panel, inbounds, REALITY, transports, clients, subscriptions, and share links.

@@ -1,5 +1,5 @@
 ---
-title: Знакомство с clXpanel
+title: Знакомство с clXPanel
 description: Управляйте прокси-серверами, клиентами и подписками из браузера.
 icon: Info
 ---
@@ -11,7 +11,7 @@ icon: Info
 <Mermaid
   chart={`
 flowchart LR
-  Admin["Admin browser"] -->|HTTPS panel| Panel["clXpanel panel"]
+  Admin["Admin browser"] -->|HTTPS panel| Panel["clXPanel panel"]
   Panel -->|writes config, reloads| Engine["Proxy engine"]
   Panel --- DB[("SQLite or PostgreSQL")]
   Clients["Client apps"] -->|VLESS / VMess / Trojan / ...| Engine

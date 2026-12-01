@@ -1,20 +1,20 @@
 ## Quick Start
 
-### Install this fork on Linux with `install.sh`
+### Install clXPanel on Linux with `install.sh`
 
 Use Bash and GitHub CLI (`gh`) on the server. Sign in with an account that can read this private repository, then download the installer from the release into an empty directory.
 
 ```bash
 gh auth login
-gh release download v3.12.0-fork.1 --repo clyecao/clXPanel --pattern install.sh &&
+gh release download v0.1.0 --repo clyecao/clXPanel --pattern install.sh &&
   bash ./install.sh
 ```
 
 Run the script as the signed-in user. It downloads the package for your CPU, verifies its SHA-256 and requests sudo to install the service. On a fresh install, read the panel URL and credentials with `sudo cat /etc/x-ui/install-result.env`. Check the service with `sudo x-ui status`.
 
-### Install this fork with Docker Compose
+### Install clXPanel with Docker Compose
 
-On a server with Git, Docker and the Compose plugin, clone the fork and build it locally.
+On a server with Git, Docker and the Compose plugin, clone clXPanel and build it locally.
 
 ```bash
 git clone --branch main --single-branch https://github.com/clyecao/clXPanel.git &&
