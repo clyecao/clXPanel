@@ -1,34 +1,22 @@
-// Pure builders for 3x-ui install commands (script + Docker). No React/DOM.
+import { productRepo, productRepoUrl } from '../shared';
 
-export type InstallMethod = 'script' | 'docker';
+export type InstallMethod = 'compose' | 'docker';
 
 export interface InstallOptions {
   method: InstallMethod;
-  /** A release tag like `v3.4.1`, or empty/`latest` for the latest release. */
+  /** Branch or tag to check out, or empty for the maintained branch. */
   version: string;
   enableFail2ban: boolean;
   panelPort: string;
   webBasePath: string;
 }
 
-const REPO_RAW = 'https://raw.githubusercontent.com/mhsanaei/3x-ui/master/install.sh';
-const IMAGE = 'ghcr.io/mhsanaei/3x-ui:latest';
+const IMAGE = 'my-3x-ui';
 
-function isLatest(version: string): boolean {
-  const v = version.trim().toLowerCase();
-  return v === '' || v === 'latest';
-}
-
-/**
- * The one-line script install command. The master install script reads the
- * version as its first argument: empty = latest stable release, a tag like
- * `v3.4.0` = that release, and `dev-latest` = the rolling per-commit dev build.
- */
-export function buildScriptCommand(options: InstallOptions): string {
-  if (isLatest(options.version)) {
-    return `bash <(curl -Ls ${REPO_RAW})`;
-  }
-  return `bash <(curl -Ls ${REPO_RAW}) ${options.version.trim()}`;
+export function buildCheckoutCommand(options: InstallOptions): string {
+  const ref = options.version.trim() || productRepo.branch;
+  const quotedRef = "'" + ref.replaceAll("'", "'\\''") + "'";
+  return `git clone --branch ${quotedRef} ${productRepoUrl}.git && cd ${productRepo.repo}`;
 }
 
 /** A `docker run` command reflecting the chosen options. */
@@ -45,7 +33,7 @@ export function buildDockerRun(options: InstallOptions): string {
   lines.push(`  --restart=unless-stopped`);
   lines.push(`  --name 3x-ui`);
   lines.push(`  ${IMAGE}`);
-  return lines.join(' \\\n');
+  return `docker build -t ${IMAGE} . && ` + lines.join(' \\\n');
 }
 
 /** A `docker-compose.yml` reflecting the chosen options. */
@@ -61,6 +49,7 @@ export function buildDockerCompose(options: InstallOptions): string {
   return [
     `services:`,
     `  3x-ui:`,
+    `    build: .`,
     `    image: ${IMAGE}`,
     `    container_name: 3x-ui`,
     `    volumes:`,

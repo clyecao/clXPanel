@@ -28,6 +28,7 @@ func TestGetFactoryDefaultsExposesBrowserSafeKeys(t *testing.T) {
 		want string
 	}{
 		{key: "webPort", want: "2053"},
+		{key: "realityScanCandidates", want: "dl.google.com:443,www.debian.org:443,www.opensuse.org:443,www.r-project.org:443"},
 		{key: "subPort", want: "2096"},
 		{key: restartOnDepletedKey, want: "true"},
 		{key: nodeFetchTimeoutKey, want: "4"},

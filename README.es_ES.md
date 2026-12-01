@@ -8,13 +8,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/MHSanaei/3x-ui/releases"><img src="https://img.shields.io/github/v/release/mhsanaei/3x-ui" alt="Release"></a>
-  <a href="https://github.com/MHSanaei/3x-ui/actions"><img src="https://img.shields.io/github/actions/workflow/status/mhsanaei/3x-ui/release.yml.svg" alt="Build"></a>
-  <a href="#"><img src="https://img.shields.io/github/go-mod/go-version/mhsanaei/3x-ui.svg" alt="GO Version"></a>
-  <a href="https://github.com/MHSanaei/3x-ui/releases/latest"><img src="https://img.shields.io/github/downloads/mhsanaei/3x-ui/total.svg" alt="Downloads"></a>
+  <a href="https://github.com/clyecao/3x-ui/tree/main"><img src="https://img.shields.io/badge/source-main-24292f" alt="Source"></a>
+  <a href="https://github.com/clyecao/3x-ui/actions"><img src="https://img.shields.io/badge/GitHub-Actions-2088ff" alt="Build workflows"></a>
+  <a href="https://github.com/clyecao/3x-ui/commits/main"><img src="https://img.shields.io/badge/history-commits-555" alt="Changes"></a>
+  <a href="https://github.com/clyecao/3x-ui/releases"><img src="https://img.shields.io/badge/GitHub-Releases-555" alt="Releases"></a>
+  <a href="go.mod"><img src="https://img.shields.io/badge/Go-go.mod-00add8" alt="Go module"></a>
   <a href="https://www.gnu.org/licenses/gpl-3.0.en.html"><img src="https://img.shields.io/badge/license-GPL%20V3-blue.svg?longCache=true" alt="License"></a>
-  <a href="https://pkg.go.dev/github.com/mhsanaei/3x-ui/v3"><img src="https://pkg.go.dev/badge/github.com/mhsanaei/3x-ui/v3.svg" alt="Go Reference"></a>
-  <a href="https://docs.sanaei.dev"><img src="https://img.shields.io/badge/docs-docs.sanaei.dev-22d3ee" alt="Documentation"></a>
+  <a href="docs/content/docs/en"><img src="https://img.shields.io/badge/docs-3x--ui-22d3ee" alt="Documentation"></a>
 </p>
 
 **3X-UI** es un panel de control web avanzado y de código abierto para gestionar servidores [Xray-core](https://github.com/XTLS/Xray-core). Ofrece una interfaz limpia y multilingüe para desplegar, configurar y monitorear una amplia gama de protocolos de proxy y VPN — desde un único VPS hasta despliegues multinodo.
@@ -73,37 +73,39 @@ Construido como un fork mejorado del proyecto X-UI original, 3X-UI añade un sop
 
 ## Inicio Rápido
 
-```bash
-bash <(curl -Ls https://raw.githubusercontent.com/mhsanaei/3x-ui/master/install.sh)
-```
+### Instalar esta versión con Docker Compose
 
-Para instalar una versión específica, añade su etiqueta (p. ej. `v3.7.0`):
+En un servidor con Git, Docker y el complemento Compose, clone esta rama y compile el panel.
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/mhsanaei/3x-ui/master/install.sh) v3.7.0
+git clone --branch main --single-branch https://github.com/clyecao/3x-ui.git &&
+  cd 3x-ui &&
+  docker compose up -d --build
 ```
 
-Para instalar la versión **dev** continua (la última prelanzamiento por commit desde `main`, no una versión estable), pasa `dev-latest`:
+Tras el primer inicio con una base de datos vacía, ejecute `docker compose logs 3xui` para ver el usuario y la contraseña generados. El panel está disponible en el servidor en `http://127.0.0.1:2053/`. Para acceder a distancia, ejecute `ssh -N -L 2053:127.0.0.1:2053 user@server` en su equipo y abra esa URL en el navegador.
+
+Para actualizar, seleccione la revisión que haya verificado y vuelva a ejecutar `docker compose up -d --build` en el mismo directorio.
+
+Si clonó únicamente la rama `my-3x-ui`, cambie la copia existente a `main` una sola vez. Ejecute estos comandos desde el mismo directorio de Compose para seguir usando los datos y certificados existentes.
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/mhsanaei/3x-ui/master/install.sh) dev-latest
+git remote set-branches origin main &&
+  git fetch origin &&
+  git switch main &&
+  git merge --ff-only origin/main &&
+  docker compose up -d --build
 ```
 
-Durante la instalación se generan un nombre de usuario, una contraseña y una ruta de acceso aleatorios. Tras la instalación, ejecuta `x-ui` para abrir el menú de gestión, donde puedes iniciar/detener el servicio, ver o restablecer tus credenciales de acceso, gestionar certificados SSL y mucho más.
+### Instalar una versión específica del proyecto original en Linux
 
-Cada recurso de la publicación se publica con una suma `.sha256` junto a él. Tanto `install.sh` como el actualizador verifican el archivo contra esa suma y abortan si no coincide.
+El script local `install.sh` instala los binarios de las [versiones de MHSanaei/3x-ui](https://github.com/MHSanaei/3x-ui/releases). En el directorio clonado, asigne a `TAG` la etiqueta de la versión estable (`vX.Y.Z`), a `COMMIT` el hash completo del commit de esa etiqueta (40 caracteres) y a `SHA256` la suma SHA-256, verificada por una vía independiente, del archivo Linux para su arquitectura.
 
-Para la documentación completa —instalación, configuración, operación y la referencia completa de la API— visita **[docs.sanaei.dev](https://docs.sanaei.dev)**.
+```bash
+sudo env XUI_UPSTREAM_COMMIT="$COMMIT" XUI_UPSTREAM_SHA256="$SHA256" bash ./install.sh "$TAG"
+```
 
-### Instalación desatendida
-
-El instalador también se ejecuta de forma **no interactiva** para cloud-init.
-Define `XUI_NONINTERACTIVE=1` (o canalízalo sin TTY) y realizará la instalación de principio a fin sin
-ninguna pregunta, generando credenciales aleatorias y escribiéndolas en
-`/etc/x-ui/install-result.env`. Consulta [`deploy/`](deploy/) para:
-
-- [User-data de cloud-init](deploy/cloud-init/) — instalación desatendida en cualquier nube (Hetzner/AWS/DO/Vultr/GCP/Azure/Oracle)
-- [Notas de Hetzner Cloud](deploy/marketplace/hetzner/) — despliegue basado en cloud-init en Hetzner
+Para una instalación desatendida, añada `XUI_NONINTERACTIVE=1` justo después de `sudo env`. El instalador guarda las credenciales recién generadas en `/etc/x-ui/install-result.env` con permisos `0600`. Ejecute `sudo x-ui` para abrir el menú de administración.
 
 ## Plataformas Compatibles
 
@@ -146,7 +148,8 @@ docker compose --profile postgres up -d
 La imagen incluye Fail2ban (habilitado de forma predeterminada) para aplicar **límites de IP** por cliente. Fail2ban banea a los infractores con `iptables`, lo que requiere la capacidad `NET_ADMIN`. `docker-compose.yml` ya la concede mediante `cap_add`; si en su lugar inicias el contenedor con `docker run`, añade tú mismo las capacidades, de lo contrario los baneos se registran pero nunca se aplican:
 
 ```bash
-docker run -d --cap-add=NET_ADMIN --cap-add=NET_RAW ... ghcr.io/mhsanaei/3x-ui
+docker build -t my-3x-ui .
+docker run -d -p 127.0.0.1:2053:2053 --cap-add=NET_ADMIN --cap-add=NET_RAW -v "$PWD/db:/etc/x-ui" -v "$PWD/cert:/root/cert" my-3x-ui
 ```
 
 ## Variables de Entorno
@@ -173,7 +176,7 @@ docker run -d --cap-add=NET_ADMIN --cap-add=NET_RAW ... ghcr.io/mhsanaei/3x-ui
 | `XUI_NODE_TOKEN_KEY_FILE` | Llavero JSON (modo `0600`) con el id de la clave activa y sus claves de 32 bytes en base64 | `/etc/x-ui/node_token_key.json` |
 | `XUI_NODE_TOKEN_KEY` | Una única clave de 32 bytes en base64, usada solo si no se puede cargar el archivo de claves | — |
 
-La lista completa está en la [referencia de variables de entorno](https://docs.sanaei.dev/docs/reference/env-vars).
+La lista completa está en la [referencia de variables de entorno](docs/content/docs/en/reference/env-vars.mdx).
 
 ## Idiomas Compatibles
 
@@ -201,32 +204,3 @@ Herramientas e integraciones construidas por la comunidad alrededor de 3x-ui.
 - [terraform-provider-3x-ui](https://github.com/batonogov/terraform-provider-threexui) (Licencia: **MIT**): _Gestiona inbounds, clientes, configuración del panel y configuración de Xray como código con Terraform / OpenTofu._
 - [3X-UI Manager](https://github.com/yukh975/3X-UI-Manager) (Licencia: **MIT**): _Cliente nativo de Android para 3x-ui — panel de control, inbounds, clientes con compartición por QR, nodos y gestión de múltiples paneles. Disponible en F-Droid._
 - [3x-ui-exporter](https://github.com/nike38rus/3x-ui-exporter) (Licencia: **MIT**): _Exportador ligero de Prometheus y panel de Grafana para 3x-ui y Xray Core — tráfico en tiempo real, clientes activos, sockets abiertos, balanceadores y estado de latencia._
-
-## Apoyar el Proyecto
-
-**Si este proyecto te es útil, puedes darle una**:star2:
-
-<a href="https://www.buymeacoffee.com/MHSanaei" target="_blank">
-<img src="./media/default-yellow.png" alt="Buy Me A Coffee" style="height: 70px !important;width: 277px !important;" >
-</a>
-
-</br>
-<a href="https://nowpayments.io/donation/hsanaei" target="_blank" rel="noreferrer noopener">
-   <img src="./media/donation-button-black.svg" alt="Crypto donation button by NOWPayments">
-</a>
-
-## Historial de estrellas
-
-<a href="https://www.star-history.com/?repos=mhsanaei%2F3x-ui&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=mhsanaei/3x-ui&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=mhsanaei/3x-ui&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=mhsanaei/3x-ui&type=date&legend=top-left" />
- </picture>
-</a>
-
-<p align="center">
- <a href="https://www.star-history.com/mhsanaei/3x-ui">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=MHSanaei/3x-ui&type=rank&theme=dark" /><source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=MHSanaei/3x-ui&type=rank" /><img alt="Star History Rank" src="https://api.star-history.com/badge?repo=MHSanaei/3x-ui&type=rank" /></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=MHSanaei/3x-ui&type=trending&theme=dark" /><source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=MHSanaei/3x-ui&type=trending" /><img alt="GitHub Trending Repository of the Day" src="https://api.star-history.com/badge?repo=MHSanaei/3x-ui&type=trending" /></picture>
- </a>
-</p>

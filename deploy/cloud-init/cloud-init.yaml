@@ -1,6 +1,7 @@
 #cloud-config
 # ---------------------------------------------------------------------------
-# Generic 3x-ui unattended install via cloud-init user-data.
+# Unattended installation of upstream MHSanaei/3x-ui via cloud-init.
+# For clyecao/3x-ui, use the main branch Docker Compose instructions in README.md.
 #
 # Works on any cloud-init platform: Hetzner, AWS, DigitalOcean, Vultr, GCP,
 # Azure, Oracle. Paste the whole file as the instance "user data".

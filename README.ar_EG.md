@@ -8,13 +8,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/MHSanaei/3x-ui/releases"><img src="https://img.shields.io/github/v/release/mhsanaei/3x-ui" alt="Release"></a>
-  <a href="https://github.com/MHSanaei/3x-ui/actions"><img src="https://img.shields.io/github/actions/workflow/status/mhsanaei/3x-ui/release.yml.svg" alt="Build"></a>
-  <a href="#"><img src="https://img.shields.io/github/go-mod/go-version/mhsanaei/3x-ui.svg" alt="GO Version"></a>
-  <a href="https://github.com/MHSanaei/3x-ui/releases/latest"><img src="https://img.shields.io/github/downloads/mhsanaei/3x-ui/total.svg" alt="Downloads"></a>
+  <a href="https://github.com/clyecao/3x-ui/tree/main"><img src="https://img.shields.io/badge/source-main-24292f" alt="Source"></a>
+  <a href="https://github.com/clyecao/3x-ui/actions"><img src="https://img.shields.io/badge/GitHub-Actions-2088ff" alt="Build workflows"></a>
+  <a href="https://github.com/clyecao/3x-ui/commits/main"><img src="https://img.shields.io/badge/history-commits-555" alt="Changes"></a>
+  <a href="https://github.com/clyecao/3x-ui/releases"><img src="https://img.shields.io/badge/GitHub-Releases-555" alt="Releases"></a>
+  <a href="go.mod"><img src="https://img.shields.io/badge/Go-go.mod-00add8" alt="Go module"></a>
   <a href="https://www.gnu.org/licenses/gpl-3.0.en.html"><img src="https://img.shields.io/badge/license-GPL%20V3-blue.svg?longCache=true" alt="License"></a>
-  <a href="https://pkg.go.dev/github.com/mhsanaei/3x-ui/v3"><img src="https://pkg.go.dev/badge/github.com/mhsanaei/3x-ui/v3.svg" alt="Go Reference"></a>
-  <a href="https://docs.sanaei.dev"><img src="https://img.shields.io/badge/docs-docs.sanaei.dev-22d3ee" alt="Documentation"></a>
+  <a href="docs/content/docs/en"><img src="https://img.shields.io/badge/docs-3x--ui-22d3ee" alt="Documentation"></a>
 </p>
 
 **3X-UI** هي لوحة تحكم ويب متقدمة ومفتوحة المصدر لإدارة خوادم [Xray-core](https://github.com/XTLS/Xray-core). توفّر واجهة نظيفة ومتعددة اللغات لنشر وتكوين ومراقبة مجموعة واسعة من بروتوكولات الوكيل وVPN — من خادم VPS واحد إلى عمليات النشر متعددة العقد.
@@ -73,37 +73,39 @@
 
 ## البدء السريع
 
-```bash
-bash <(curl -Ls https://raw.githubusercontent.com/mhsanaei/3x-ui/master/install.sh)
-```
+### تثبيت هذا الفرع باستخدام Docker Compose
 
-لتثبيت إصدار محدد، أضِف وسمه (مثل `v3.7.0`):
+على خادم تتوفر فيه أدوات Git وDocker وإضافة Compose، استنسخ الفرع وابنِ اللوحة محليًا.
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/mhsanaei/3x-ui/master/install.sh) v3.7.0
+git clone --branch main --single-branch https://github.com/clyecao/3x-ui.git &&
+  cd 3x-ui &&
+  docker compose up -d --build
 ```
 
-لتثبيت بنية **dev** المتجددة (أحدث إصدار أولي لكل التزام (commit) من `main`، وليس إصدارًا مستقرًا)، مرّر `dev-latest`:
+بعد التشغيل الأول بقاعدة بيانات فارغة، شغّل `docker compose logs 3xui` لعرض اسم المستخدم وكلمة المرور اللذين أنشأتهما اللوحة. تتوفر اللوحة على الخادم على العنوان `http://127.0.0.1:2053/`. للوصول عن بُعد، شغّل `ssh -N -L 2053:127.0.0.1:2053 user@server` على جهازك ثم افتح العنوان في المتصفح.
+
+للتحديث، انتقل إلى المراجعة التي تحققت منها وأعد تشغيل `docker compose up -d --build` في المجلد نفسه.
+
+إذا كنت قد استنسخت فرع `my-3x-ui` وحده، فحوّل النسخة الموجودة إلى `main` مرة واحدة. نفّذ الأوامر في مجلد Compose نفسه لمواصلة استخدام قاعدة البيانات والشهادات الحالية.
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/mhsanaei/3x-ui/master/install.sh) dev-latest
+git remote set-branches origin main &&
+  git fetch origin &&
+  git switch main &&
+  git merge --ff-only origin/main &&
+  docker compose up -d --build
 ```
 
-أثناء التثبيت، يتم إنشاء اسم مستخدم وكلمة مرور ومسار وصول عشوائية. بعد التثبيت، شغّل `x-ui` لفتح قائمة الإدارة، حيث يمكنك بدء/إيقاف الخدمة، وعرض أو إعادة تعيين بيانات تسجيل الدخول، وإدارة شهادات SSL، والمزيد.
+### تثبيت إصدار محدد من المشروع الأصلي على Linux
 
-يُنشر مع كل ملف إصدار مجموع تحقق `.sha256` بجانبه، ويتحقق كل من `install.sh` وأداة التحديث من الأرشيف مقابل هذا المجموع ويتوقفان عند عدم التطابق.
+يثبّت السكربت المحلي `install.sh` الملفات التنفيذية من [إصدارات MHSanaei/3x-ui](https://github.com/MHSanaei/3x-ui/releases). في المجلد المستنسخ، اضبط `TAG` على وسم الإصدار المستقر (`vX.Y.Z`)، و`COMMIT` على معرّف الالتزام الكامل لذلك الوسم والمكوّن من 40 خانة، و`SHA256` على قيمة SHA-256 لأرشيف Linux المطابق لمعمارية المعالج بعد التحقق منها من مصدر مستقل.
 
-للحصول على الوثائق الكاملة — التثبيت والإعداد والتشغيل ومرجع API الكامل — قم بزيارة **[docs.sanaei.dev](https://docs.sanaei.dev)**.
+```bash
+sudo env XUI_UPSTREAM_COMMIT="$COMMIT" XUI_UPSTREAM_SHA256="$SHA256" bash ./install.sh "$TAG"
+```
 
-### التثبيت غير التفاعلي
-
-يعمل المثبِّت أيضًا **بشكل غير تفاعلي** لـ cloud-init.
-عيّن `XUI_NONINTERACTIVE=1` (أو مرّره عبر أنبوب دون TTY) وسيتولى التثبيت من البداية إلى النهاية
-دون أي مطالبات، مُنشئًا بيانات اعتماد عشوائية وكاتبًا إياها في
-`/etc/x-ui/install-result.env`. راجع [`deploy/`](deploy/) لـ:
-
-- [بيانات مستخدم cloud-init](deploy/cloud-init/) — تثبيت غير تفاعلي على أي سحابة (Hetzner/AWS/DO/Vultr/GCP/Azure/Oracle)
-- [ملاحظات Hetzner Cloud](deploy/marketplace/hetzner/) — نشر يعتمد على cloud-init على Hetzner
+للتثبيت دون تدخل، أضف `XUI_NONINTERACTIVE=1` بعد `sudo env` مباشرةً. يكتب المثبّت بيانات الدخول التي يولّدها في `/etc/x-ui/install-result.env` بصلاحيات `0600`. شغّل `sudo x-ui` لفتح قائمة الإدارة.
 
 ## المنصات المدعومة
 
@@ -146,7 +148,8 @@ docker compose --profile postgres up -d
 تتضمن الصورة Fail2ban (مُفعَّل افتراضيًا) لفرض **حدود IP** لكل عميل. يحظر Fail2ban المخالفين باستخدام `iptables`، الذي يتطلب صلاحية `NET_ADMIN`. يمنح `docker-compose.yml` هذه الصلاحية مسبقًا عبر `cap_add`؛ إذا شغّلت الحاوية باستخدام `docker run` بدلاً من ذلك، فأضِف الصلاحيات بنفسك، وإلا فسيتم تسجيل عمليات الحظر دون تطبيقها أبدًا:
 
 ```bash
-docker run -d --cap-add=NET_ADMIN --cap-add=NET_RAW ... ghcr.io/mhsanaei/3x-ui
+docker build -t my-3x-ui .
+docker run -d -p 127.0.0.1:2053:2053 --cap-add=NET_ADMIN --cap-add=NET_RAW -v "$PWD/db:/etc/x-ui" -v "$PWD/cert:/root/cert" my-3x-ui
 ```
 
 ## متغيرات البيئة
@@ -173,7 +176,7 @@ docker run -d --cap-add=NET_ADMIN --cap-add=NET_RAW ... ghcr.io/mhsanaei/3x-ui
 | `XUI_NODE_TOKEN_KEY_FILE` | حلقة مفاتيح JSON (بأذونات `0600`) تضم معرّف المفتاح النشط ومفاتيح 32 بايت بترميز base64 | `/etc/x-ui/node_token_key.json` |
 | `XUI_NODE_TOKEN_KEY` | مفتاح واحد بطول 32 بايت بترميز base64، يُستخدم فقط عند تعذّر تحميل ملف المفاتيح | — |
 
-القائمة الكاملة متوفرة في [مرجع متغيرات البيئة](https://docs.sanaei.dev/docs/reference/env-vars).
+القائمة الكاملة متوفرة في [مرجع متغيرات البيئة](docs/content/docs/en/reference/env-vars.mdx).
 
 ## اللغات المدعومة
 
@@ -201,31 +204,3 @@ English · فارسی · العربية · 中文（简体） · 中文（繁體
 - [terraform-provider-3x-ui](https://github.com/batonogov/terraform-provider-threexui) (الترخيص: **MIT**): _إدارة الاتصالات الواردة والعملاء وإعدادات اللوحة وتكوين Xray كرمز باستخدام Terraform / OpenTofu._
 - [3X-UI Manager](https://github.com/yukh975/3X-UI-Manager) (الترخيص: **MIT**): _عميل أندرويد أصلي لـ 3x-ui — لوحة التحكم، الاتصالات الواردة، العملاء مع مشاركة رمز QR، العقد وإدارة عدة لوحات. متاح على F-Droid._
 - [3x-ui-exporter](https://github.com/nike38rus/3x-ui-exporter) (الترخيص: **MIT**): _مُصدِّر Prometheus خفيف ولوحة Grafana لـ 3x-ui و Xray Core — معدل نقل البيانات في الوقت الفعلي، العملاء النشطون، المقابس المفتوحة، الموازِنات وحالة زمن الاستجابة._
-
-## دعم المشروع
-
-**إذا كان هذا المشروع مفيدًا لك، فقد ترغب في إعطائه**:star2:
-
-<a href="https://www.buymeacoffee.com/MHSanaei" target="_blank">
-<img src="./media/default-yellow.png" alt="Buy Me A Coffee" style="height: 70px !important;width: 277px !important;" >
-</a>
-</br>
-<a href="https://nowpayments.io/donation/hsanaei" target="_blank" rel="noreferrer noopener">
-   <img src="./media/donation-button-black.svg" alt="Crypto donation button by NOWPayments">
-</a>
-
-## سجل النجوم
-
-<a href="https://www.star-history.com/?repos=mhsanaei%2F3x-ui&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=mhsanaei/3x-ui&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=mhsanaei/3x-ui&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=mhsanaei/3x-ui&type=date&legend=top-left" />
- </picture>
-</a>
-
-<p align="center">
- <a href="https://www.star-history.com/mhsanaei/3x-ui">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=MHSanaei/3x-ui&type=rank&theme=dark" /><source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=MHSanaei/3x-ui&type=rank" /><img alt="Star History Rank" src="https://api.star-history.com/badge?repo=MHSanaei/3x-ui&type=rank" /></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=MHSanaei/3x-ui&type=trending&theme=dark" /><source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=MHSanaei/3x-ui&type=trending" /><img alt="GitHub Trending Repository of the Day" src="https://api.star-history.com/badge?repo=MHSanaei/3x-ui&type=trending" /></picture>
- </a>
-</p>

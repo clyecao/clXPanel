@@ -124,10 +124,13 @@ func TestPanelRestartReportsServingAndNextListener(t *testing.T) {
 		portOverride string
 		wantNextPort int
 		wantNextTLS  bool
+		reject       bool
+		subCert      string
 	}{
 		{name: "plain listener, nothing configured", wantNextPort: 3000},
 		{name: "plain listener, key pair configured", cert: certFile, key: keyFile, wantNextPort: 3000, wantNextTLS: true},
-		{name: "a certificate without its key stays plain", cert: certFile, wantNextPort: 3000},
+		{name: "panel certificate without a key prevents restart", cert: certFile, reject: true},
+		{name: "subscription certificate without a key prevents restart", subCert: certFile, reject: true},
 		{name: "XUI_PORT outranks the stored port", portOverride: "8443", wantNextPort: 8443},
 		{name: "TLS listener, key pair removed", servingTLS: true, wantNextPort: 3000},
 	}
@@ -160,6 +163,9 @@ func TestPanelRestartReportsServingAndNextListener(t *testing.T) {
 			if err := settings.SetKeyFile(tc.key); err != nil {
 				t.Fatal(err)
 			}
+			if err := settings.SetSubCertFile(tc.subCert); err != nil {
+				t.Fatal(err)
+			}
 			server := httptest.NewUnstartedServer(engine)
 			if tc.servingTLS {
 				server.StartTLS()
@@ -172,7 +178,6 @@ func TestPanelRestartReportsServingAndNextListener(t *testing.T) {
 
 			req, _ := http.NewRequest(http.MethodPost, server.URL+"/panel/api/setting/restartPanel", nil)
 			req.Header.Set("Authorization", "Bearer admin")
-			requests++
 			res, err := server.Client().Do(req)
 			if err != nil {
 				t.Fatal(err)
@@ -182,9 +187,13 @@ func TestPanelRestartReportsServingAndNextListener(t *testing.T) {
 				Success bool                `json:"success"`
 				Obj     entity.PanelRestart `json:"obj"`
 			}
-			if err := json.NewDecoder(res.Body).Decode(&answer); err != nil || !answer.Success {
+			if err := json.NewDecoder(res.Body).Decode(&answer); err != nil || answer.Success == tc.reject {
 				t.Fatalf("status %d, success=%v, err=%v", res.StatusCode, answer.Success, err)
 			}
+			if tc.reject {
+				return
+			}
+			requests++
 			want := entity.PanelRestart{Port: servingPort, TLS: tc.servingTLS, NextPort: tc.wantNextPort, NextTLS: tc.wantNextTLS}
 			if answer.Obj != want {
 				t.Fatalf("restart answer = %+v, want %+v", answer.Obj, want)

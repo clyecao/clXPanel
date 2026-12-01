@@ -673,6 +673,7 @@ func (s *InboundService) normalizeStreamSettings(inbound *model.Inbound) {
 		return
 	}
 	inbound.StreamSettings = canonicalizeStreamNetworkKey(inbound.StreamSettings)
+	inbound.StreamSettings = xray.WithDefaultRealityMinVersion(inbound.StreamSettings)
 	inbound.StreamSettings = canonicalizeLegacyXdnsMasks(inbound.StreamSettings)
 	inbound.StreamSettings = canonicalizeXDriveService(inbound.StreamSettings)
 	inbound.StreamSettings = syncXhttpDownloadRequestShape(inbound.StreamSettings)

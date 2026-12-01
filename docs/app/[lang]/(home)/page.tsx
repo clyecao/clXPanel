@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, BookOpen, Heart } from 'lucide-react';
+import { ArrowRight, BookOpen } from 'lucide-react';
 import { GitHubIcon, TelegramIcon } from '@/components/icons';
 import { Logo } from '@/components/logo';
 import { Features } from '@/components/home/features';
@@ -7,15 +7,20 @@ import { GitHubStatsRow } from '@/components/home/github-stats';
 import { InstallCommand } from '@/components/home/install-command';
 import { getGitHubStats } from '@/lib/github-stats';
 import { i18n } from '@/lib/i18n';
-import { appName, productRepoUrl, deepWikiUrl, telegramChannelUrl, donateUrl } from '@/lib/shared';
+import {
+  appName,
+  productRepo,
+  productRepoUrl,
+  productSourceUrl,
+  telegramChannelUrl,
+} from '@/lib/shared';
 import { getSiteMessages, type SiteMessages } from '@/lib/site-i18n';
 
 export function generateStaticParams() {
   return i18n.languages.map((lang) => ({ lang }));
 }
 
-const INSTALL_COMMAND =
-  'bash <(curl -Ls https://raw.githubusercontent.com/mhsanaei/3x-ui/master/install.sh)';
+const INSTALL_COMMAND = 'docker compose up -d --build';
 
 export default async function HomePage({ params }: PageProps<'/[lang]'>) {
   const { lang } = await params;
@@ -49,7 +54,7 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
               <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
             </Link>
             <a
-              href={productRepoUrl}
+              href={productSourceUrl}
               target="_blank"
               rel="noreferrer noopener"
               className="inline-flex items-center gap-2 rounded-xl border px-5 py-3 font-medium transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
@@ -90,7 +95,7 @@ function Footer({ prefix, m }: { prefix: string; m: SiteMessages }) {
           <span>
             {appName} — {m.licenseBefore}
             <a
-              href={`${productRepoUrl}/blob/main/LICENSE`}
+              href={`${productRepoUrl}/blob/${productRepo.branch}/LICENSE`}
               className="underline hover:text-fd-foreground"
             >
               GPL-3.0
@@ -103,20 +108,20 @@ function Footer({ prefix, m }: { prefix: string; m: SiteMessages }) {
             {m.docs}
           </Link>
           <a
-            href={productRepoUrl}
+            href={productSourceUrl}
             className="inline-flex items-center gap-1.5 hover:text-fd-foreground"
           >
             <GitHubIcon className="size-4" />
             GitHub
           </a>
           <a
-            href={deepWikiUrl}
+            href={`${productRepoUrl}/blob/${productRepo.branch}/docs/architecture.md`}
             target="_blank"
             rel="noreferrer noopener"
             className="inline-flex items-center gap-1.5 hover:text-fd-foreground"
           >
             <BookOpen className="size-4" />
-            DeepWiki
+            architecture.md
           </a>
           <a
             href={telegramChannelUrl}
@@ -126,15 +131,6 @@ function Footer({ prefix, m }: { prefix: string; m: SiteMessages }) {
           >
             <TelegramIcon className="size-4" />
             Telegram
-          </a>
-          <a
-            href={donateUrl}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="inline-flex items-center gap-1.5 hover:text-fd-foreground"
-          >
-            <Heart className="size-4" />
-            {m.donate}
           </a>
         </nav>
       </div>

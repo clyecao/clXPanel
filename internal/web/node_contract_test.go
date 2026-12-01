@@ -51,7 +51,7 @@ func startContractNode(t *testing.T) *nodeUnderContract {
 		s.cancel()
 		global.SetWebServer(previous)
 	})
-	engine, err := s.initRouter()
+	engine, err := s.initRouter(false)
 	if err != nil {
 		t.Fatalf("initRouter: %v", err)
 	}

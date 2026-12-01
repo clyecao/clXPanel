@@ -69,7 +69,7 @@ func TestUserSettersRefuseNamesTheLoginRouteRefuses(t *testing.T) {
 	if err := svc.UpdateFirstUser(long, "s3cret-Pass"); err == nil {
 		t.Fatal("UpdateFirstUser stored a name the login route refuses")
 	}
-	if err := svc.UpdateUser(user.Id, long, "s3cret-Pass"); err == nil {
+	if err := svc.UpdateUser(&user, long, "s3cret-Pass"); err == nil {
 		t.Fatal("UpdateUser stored a name the login route refuses")
 	}
 	var stored model.User
@@ -108,5 +108,36 @@ func TestCheckUserTwoFactorSecretForms(t *testing.T) {
 				t.Fatalf("CheckUser with stored secret %q: ok = %v (%v), want %v", tc.stored, got, err, tc.want)
 			}
 		})
+	}
+}
+
+func TestChangePasswordKeepsTwoFactor(t *testing.T) {
+	dbtest.InitDB(t, filepath.Join(t.TempDir(), "x-ui.db"))
+	svc := &UserService{}
+	user, err := svc.GetFirstUser()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := svc.settingService.SetTwoFactorToken("JBSWY3DPEHPK3PXP"); err != nil {
+		t.Fatal(err)
+	}
+	if err := svc.settingService.SetTwoFactorEnable(true); err != nil {
+		t.Fatal(err)
+	}
+	epoch := user.LoginEpoch
+	if err := svc.UpdateUser(user, user.Username, "changed-password"); err != nil {
+		t.Fatal(err)
+	}
+	enabled, err := svc.settingService.GetTwoFactorEnable()
+	if err != nil || !enabled {
+		t.Fatalf("2FA state: %v, %v", enabled, err)
+	}
+	secret, err := svc.settingService.GetTwoFactorToken()
+	if err != nil || secret != "JBSWY3DPEHPK3PXP" {
+		t.Fatal("2FA secret changed")
+	}
+	current, err := svc.GetFirstUser()
+	if err != nil || user.LoginEpoch != epoch+1 || current.LoginEpoch != user.LoginEpoch {
+		t.Fatal("credential change must advance the stored and current login epoch")
 	}
 }

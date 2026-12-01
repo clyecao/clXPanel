@@ -1,4 +1,6 @@
-# Cloud deployment (unattended install)
+# Cloud deployment of upstream releases
+
+The cloud-init template installs MHSanaei/3x-ui using the upstream installer. To deploy clyecao/3x-ui from `main`, follow the [Docker Compose instructions](../README.md#quick-start).
 
 Tooling to ship the 3x-ui panel via unattended install, with **per-instance
 credentials generated on first boot** (never `admin/admin`, never a shared

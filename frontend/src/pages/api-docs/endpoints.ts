@@ -226,7 +226,8 @@ export const sections: readonly Section[] = [
       {
         method: 'POST',
         path: '/logout',
-        summary: 'Clear the session cookie. Requires the CSRF header for browser sessions.',
+        summary:
+          'Revoke the current browser login on the server and clear its cookie. Requires the CSRF header.',
         response: '{\n  "success": true\n}',
       },
       {
@@ -235,13 +236,6 @@ export const sections: readonly Section[] = [
         summary:
           'Mint a CSRF token for the current session. The SPA replays it in the X-CSRF-Token header on unsafe requests. Bearer-token callers can skip this — the middleware short-circuits CSRF for authenticated API requests.',
         response: '{\n  "success": true,\n  "obj": "csrf-token-string"\n}',
-      },
-      {
-        method: 'GET',
-        path: '/sponsors',
-        summary:
-          'Public. Active paid sponsor placements read from the project sponsors.json (cached for 1h); entries outside their from/until window are dropped. Logos are proxied by the panel at /sponsors/logo/{name}. Used by the login page and panel sponsor slots.',
-        responseSchema: 'SponsorList',
       },
       {
         method: 'POST',
@@ -599,13 +593,12 @@ export const sections: readonly Section[] = [
       {
         method: 'GET',
         path: '/panel/api/server/getPanelUpdateInfo',
-        summary: 'Check whether a newer 3x-ui release is available on GitHub.',
+        summary: 'Return the installed panel version and the manual update channel.',
       },
       {
         method: 'GET',
         path: '/panel/api/server/getUpdateStatus',
-        summary:
-          'Report the outcome of the most recently launched panel self-update (see POST updatePanel). Compare the returned runId against the one updatePanel returned to tell this run apart from a stale result.',
+        summary: 'Read the last recorded update status, when available.',
         responseSchema: 'PanelUpdateStatus',
       },
       {
@@ -706,33 +699,14 @@ export const sections: readonly Section[] = [
       {
         method: 'POST',
         path: '/panel/api/server/updatePanel',
-        summary:
-          'Self-update the panel to the latest version. The server restarts on success. Bearer-token callers need admin or node-admin scope.',
-        params: [
-          {
-            name: 'dev',
-            in: 'body (form)',
-            type: 'boolean',
-            desc: "Override this run's channel. Omit to use the panel's configured channel.",
-            optional: true,
-          },
-        ],
-        response: '{\n  "success": true,\n  "obj": {\n    "runId": "1735689600123456789"\n  }\n}',
+        summary: 'Compatibility endpoint. Panel updates require manual deployment of this fork.',
+        response: '{\n  "success": false,\n  "msg": "Panel updates require manual deployment."\n}',
       },
       {
         method: 'POST',
         path: '/panel/api/server/setUpdateChannel',
-        summary:
-          'Toggle the panel update channel between stable and the rolling per-commit dev release. Only effective on dev builds.',
-        params: [
-          {
-            name: 'dev',
-            in: 'body (form)',
-            type: 'boolean',
-            desc: 'true = dev channel, false = stable.',
-          },
-        ],
-        body: 'dev=true',
+        summary: 'Compatibility endpoint. Panel updates require manual deployment of this fork.',
+        response: '{\n  "success": false,\n  "msg": "Panel updates require manual deployment."\n}',
       },
       {
         method: 'POST',
@@ -941,7 +915,7 @@ export const sections: readonly Section[] = [
             name: 'target',
             in: 'body (form)',
             type: 'string',
-            desc: 'Candidate target as host or host:port (default port 443), e.g. www.cloudflare.com:443.',
+            desc: 'Candidate target as host or host:port (default port 443), e.g. dl.google.com:443.',
           },
           {
             name: 'sni',
@@ -965,7 +939,7 @@ export const sections: readonly Section[] = [
             desc: 'Probe a private/internal/loopback target (LAN, Docker service name). Default false (SSRF guard blocks it and the response sets privateTarget=true).',
           },
         ],
-        body: 'target=www.cloudflare.com:443',
+        body: 'target=dl.google.com:443',
         responseSchema: 'RealityScanResult',
       },
       {
@@ -979,10 +953,10 @@ export const sections: readonly Section[] = [
             in: 'body (form)',
             type: 'string',
             optional: true,
-            desc: 'Optional comma-separated tokens: domain[:port], IP[:port], or CIDR (e.g. 104.16.0.0/24). When omitted, the realityScanCandidates setting is probed (the built-in seed list if that setting is empty).',
+            desc: 'Optional comma-separated tokens: domain[:port], IP[:port], or CIDR (e.g. 192.0.2.0/24). When omitted, the realityScanCandidates setting is probed (the built-in seed list if that setting is empty).',
           },
         ],
-        body: 'targets=104.16.0.0/24,www.apple.com:443',
+        body: 'targets=dl.google.com:443',
         responseSchema: 'RealityScanResult',
         responseSchemaArray: true,
       },
@@ -2166,11 +2140,8 @@ export const sections: readonly Section[] = [
       {
         method: 'POST',
         path: '/panel/api/nodes/updatePanel',
-        summary:
-          'Trigger the official panel self-updater on each given node (downloads the latest release and restarts). Only enabled, online nodes are updated; offline/disabled ones are reported as skipped. Set "dev": true to move the nodes to the rolling per-commit dev channel instead of the latest stable release. Returns a per-node result list.',
-        body: '{\n  "ids": [1, 2, 3],\n  "dev": false\n}',
-        response:
-          '{\n  "success": true,\n  "obj": [\n    { "id": 1, "name": "de-1", "ok": true },\n    { "id": 2, "name": "fr-1", "ok": false, "error": "node is offline" }\n  ]\n}',
+        summary: 'Compatibility endpoint. Panel updates require manual deployment of this fork.',
+        response: '{\n  "success": false,\n  "msg": "Panel updates require manual deployment."\n}',
       },
       {
         method: 'GET',
@@ -2428,10 +2399,17 @@ export const sections: readonly Section[] = [
         method: 'POST',
         path: '/panel/api/setting/updateUser',
         summary:
-          'Change the panel admin username and password. Requires the current credentials for verification. The session is refreshed with the new values on success.',
+          'Change the administrator credentials and invalidate earlier logins. Supply the current credentials and a TOTP code if enabled. The authenticator is preserved.',
         params: [
           { name: 'oldUsername', in: 'body', type: 'string', desc: 'Current admin username.' },
           { name: 'oldPassword', in: 'body', type: 'string', desc: 'Current admin password.' },
+          {
+            name: 'twoFactorCode',
+            in: 'body',
+            type: 'string',
+            desc: 'Current TOTP code when enabled.',
+            optional: true,
+          },
           { name: 'newUsername', in: 'body', type: 'string', desc: 'Desired new username.' },
           { name: 'newPassword', in: 'body', type: 'string', desc: 'Desired new password.' },
         ],
@@ -2443,7 +2421,7 @@ export const sections: readonly Section[] = [
         summary:
           'Restart the entire 3x-ui process after a 3-second grace period. The connection drops immediately; the panel comes back online ~5-10 seconds later.',
         description:
-          'The answer names the listener that took the call (port, tls) and the one the restarted panel opens (nextPort, nextTls), with XUI_PORT and an unloadable certificate pair already applied. A client reaching the panel through a proxy or a port mapping compares port and tls with the address it used, and follows a change only where they match.',
+          'The answer names the listener that took the call (port, tls) and the one the restarted panel opens (nextPort, nextTls), including any XUI_PORT override. Invalid certificate settings prevent the restart. A client reaching the panel through a proxy or a port mapping compares port and tls with the address it used, and follows a change only where they match.',
         responseSchema: 'PanelRestart',
       },
       {

@@ -11,13 +11,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
-	"github.com/mhsanaei/3x-ui/v3/internal/xray"
-
 	"gorm.io/driver/postgres"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
+
+	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
+	"github.com/mhsanaei/3x-ui/v3/internal/xray"
 )
 
 // migrationModels is the FK-aware order in which tables are created and copied
@@ -38,6 +38,7 @@ import (
 func migrationModels() []any {
 	return []any{
 		&model.User{},
+		&model.LoginSession{},
 		&model.Setting{},
 		&model.HistoryOfSeeders{},
 		&model.Node{},
@@ -215,6 +216,10 @@ func copyAllModels(src, dst *gorm.DB) error {
 }
 
 func copyTable(src, dst *gorm.DB, mdl any) (int, error) {
+	// Browser logins are local to the deployment. Older databases also lack this table.
+	if _, ok := mdl.(*model.LoginSession); ok {
+		return 0, nil
+	}
 	const batchSize = 500
 
 	sliceType := reflect.SliceOf(reflect.PointerTo(reflect.TypeOf(mdl).Elem()))

@@ -169,7 +169,6 @@ export const AllSettingFieldsSchema = z
     ldapHost: z.string().optional(),
     ldapPort: port.optional(),
     ldapUseTLS: z.boolean().optional(),
-    ldapInsecureSkipVerify: z.boolean().optional(),
     ldapBindDN: z.string().optional(),
     ldapPassword: z.string().optional(),
     ldapBaseDN: z.string().optional(),

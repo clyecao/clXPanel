@@ -121,8 +121,6 @@
     "routing": "Roteamento",
     "outbounds": "Saídas",
     "apiDocs": "Documentação da API",
-    "donate": "Doar",
-    "sponsors": "Patrocinadores",
     "hosts": "Hosts",
     "docs": "Documentação",
     "openMenu": "Abrir menu",
@@ -172,7 +170,6 @@
       "devChannelWarning": "As builds de desenvolvimento acompanham cada commit na main e não são versões estáveis — não há downgrade automático.",
       "currentCommit": "Commit atual",
       "latestCommit": "Último commit",
-      "updateChannelChanged": "Canal de atualização alterado",
       "xrayStatusUnknown": "Desconhecido",
       "xrayStatusRunning": "Em execução",
       "xrayStatusStop": "Parado",
@@ -229,7 +226,7 @@
       "xraySwitchVersionPopover": "Xray atualizado com sucesso",
       "panelUpdateDialog": "Deseja realmente atualizar o painel?",
       "panelUpdateDialogDesc": "Isso atualizará o 3X-UI para #version# e reiniciará o serviço do painel.",
-      "panelUpdateStartedPopover": "Atualização do painel iniciada",
+      "manualPanelUpdate": "Para atualizar o painel, implante uma compilação revisada deste fork.",
       "panelUpdateFailedTitle": "Falha ao atualizar o painel",
       "panelUpdateFailedDesc": "A atualização não foi concluída com sucesso. Verifique os logs do servidor ou execute 'x-ui update' na linha de comando.",
       "panelUpdateUnknownTitle": "Não foi possível confirmar se a atualização terminou",
@@ -696,7 +693,7 @@
         "maxTimeDiff": "Máx. diferença de tempo (ms)",
         "minClientVer": "Mín. versão cliente",
         "maxClientVer": "Máx. versão cliente",
-        "minClientVerHint": "No Xray-core v26.9.8+ vazio significa sem mínimo: qualquer versão de cliente é aceita, incluindo núcleos de terceiros como Mihomo e sing-box. Já os núcleos v26.7.11 a v26.9.7 aplicam um mínimo embutido de 26.3.27 quando vazio; defina 1.0.0 neles para aceitar esses clientes. Defina uma versão para rejeitar clientes que informem uma mais antiga.",
+        "minClientVerHint": "Se ficar vazio, o painel usa 1.8.2, exceto quando o máximo configurado for menor. Insira 0.0.0 para permitir todas as versões até o máximo.",
         "maxClientVerHint": "Vazio significa sem limite superior. Se definido, não deve ser menor que a versão mínima do cliente; caso contrário, todos os clientes são rejeitados.",
         "clientVerInvalid": "A versão do cliente deve ter até três números separados por pontos, cada um 0-255 (ex.: 26.3.27)",
         "maxClientVerBelowMin": "A versão máxima do cliente não deve ser menor que a versão mínima",
@@ -1537,9 +1534,7 @@
         "enable": "Habilitar sincronização LDAP",
         "host": "Host LDAP",
         "port": "Porta LDAP",
-        "useTls": "Usar TLS (LDAPS)",
-        "skipTlsVerify": "Pular verificação de certificado TLS",
-        "skipTlsVerifyDesc": "Inseguro — desativa a validação do certificado do servidor. Use apenas com CAs internos/não confiáveis.",
+        "useTls": "TLS",
         "bindDn": "Bind DN",
         "passwordConfigured": "Configurada; deixe em branco para manter a senha atual.",
         "passwordUnconfigured": "Não configurada.",
@@ -2690,15 +2685,6 @@
         "badVlessRoute": "Insira um único número entre 0 e 65535"
       },
       "dragToReorder": "Arraste para reordenar {name}"
-    },
-    "sponsors": {
-      "title": "Patrocinadores",
-      "intro": "Empresas que apoiam o desenvolvimento do 3X-UI. Links patrocinados abrem em uma nova aba.",
-      "become": "Seja um patrocinador",
-      "tag": "Patrocinador",
-      "visit": "Visitar",
-      "yourBrand": "Sua marca aqui",
-      "yourBrandText": "Coloque sua empresa diante de milhares de administradores de servidores que abrem o 3X-UI todos os dias."
     }
   },
   "tgbot": {

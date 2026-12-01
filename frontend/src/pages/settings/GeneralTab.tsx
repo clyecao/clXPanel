@@ -10,7 +10,7 @@ import {
   SettingOutlined,
 } from '@ant-design/icons';
 import { selectTagRender } from '@/components/form';
-import type { AllSetting } from '@/models/setting';
+import { defaultRealityScanCandidates, type AllSetting } from '@/models/setting';
 import { isOutboundProtocol } from '@/schemas/primitives';
 import { HttpUtil, LanguageManager } from '@/utils';
 import { onNumber } from '@/utils/onNumber';
@@ -339,7 +339,7 @@ export default function GeneralTab({ allSetting, updateSetting }: GeneralTabProp
                 <Input.TextArea
                   rows={3}
                   value={allSetting.realityScanCandidates}
-                  placeholder="www.cloudflare.com:443,www.microsoft.com:443"
+                  placeholder={defaultRealityScanCandidates}
                   onChange={(e) => updateSetting({ realityScanCandidates: e.target.value })}
                 />
               </SettingListItem>
@@ -621,20 +621,11 @@ export default function GeneralTab({ allSetting, updateSetting }: GeneralTabProp
                 />
               </SettingListItem>
               <SettingListItem paddings="small" title={t('pages.settings.ldap.useTls')}>
-                <Switch
-                  checked={allSetting.ldapUseTLS}
-                  onChange={(v) => updateSetting({ ldapUseTLS: v })}
-                />
-              </SettingListItem>
-              <SettingListItem
-                paddings="small"
-                title={t('pages.settings.ldap.skipTlsVerify')}
-                description={t('pages.settings.ldap.skipTlsVerifyDesc')}
-              >
-                <Switch
-                  checked={allSetting.ldapInsecureSkipVerify}
-                  disabled={!allSetting.ldapUseTLS}
-                  onChange={(v) => updateSetting({ ldapInsecureSkipVerify: v })}
+                <Select
+                  aria-label={t('pages.settings.ldap.useTls')}
+                  value={allSetting.ldapUseTLS ? 'LDAPS' : 'StartTLS'}
+                  options={[{ value: 'LDAPS' }, { value: 'StartTLS' }]}
+                  onChange={(mode) => updateSetting({ ldapUseTLS: mode === 'LDAPS' })}
                 />
               </SettingListItem>
               <SettingListItem paddings="small" title={t('pages.settings.ldap.bindDn')}>

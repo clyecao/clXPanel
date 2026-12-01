@@ -62,7 +62,7 @@ export function OutboundGenerator() {
   const [host, setHost] = useState('');
   const [path, setPath] = useState('/');
   const [serviceName, setServiceName] = useState('');
-  const [sni, setSni] = useState('www.microsoft.com');
+  const [sni, setSni] = useState('dl.google.com');
   const [fingerprint, setFingerprint] = useState('chrome');
   const [publicKey, setPublicKey] = useState('');
   const [shortId, setShortId] = useState('');
@@ -137,7 +137,7 @@ export function OutboundGenerator() {
     setHost('');
     setPath('/');
     setServiceName('');
-    setSni('www.microsoft.com');
+    setSni('dl.google.com');
     setFingerprint('chrome');
     setPublicKey('');
     setShortId('');

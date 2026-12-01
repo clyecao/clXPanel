@@ -5,8 +5,9 @@ import (
 	"net"
 	"net/http"
 	"strconv"
-	"strings"
 	"time"
+
+	"github.com/gin-gonic/gin"
 
 	"github.com/mhsanaei/3x-ui/v3/internal/logger"
 	"github.com/mhsanaei/3x-ui/v3/internal/util/crypto"
@@ -17,8 +18,6 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service/email"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service/panel"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/session"
-
-	"github.com/gin-gonic/gin"
 )
 
 // updateUserForm represents the form for updating user credentials.
@@ -133,7 +132,6 @@ func (a *SettingController) updateSetting(c *gin.Context) {
 		return
 	}
 	allSetting := &form.AllSetting
-	oldTwoFactor, twoFactorErr := a.settingService.GetTwoFactorEnable()
 	oldPanelOutbound, _ := a.settingService.GetPanelOutbound()
 	oldTgEnable, _ := a.settingService.GetTgbotEnabled()
 	oldTgToken, _ := a.settingService.GetTgBotToken()
@@ -143,31 +141,14 @@ func (a *SettingController) updateSetting(c *gin.Context) {
 	oldDiscordToken, _ := a.settingService.GetDiscordBotToken()
 	oldDiscordChannelId, _ := a.settingService.GetDiscordChannelId()
 	oldDiscordRunTime, _ := a.settingService.GetDiscordRunTime()
-	if twoFactorErr == nil && oldTwoFactor {
-		// Rebinding the authenticator is the same class of change as turning 2FA
-		// off, so both need a current code. Blank still means "unchanged".
-		submittedToken := strings.TrimSpace(allSetting.TwoFactorToken)
-		storedToken, _ := a.settingService.GetTwoFactorToken()
-		if !allSetting.TwoFactorEnable || (submittedToken != "" && submittedToken != storedToken) {
-			if err := a.settingService.VerifyTwoFactorCode(form.TwoFactorCode); err != nil {
-				jsonMsg(c, I18nWeb(c, "pages.settings.toasts.modifySettings"), err)
-				return
-			}
-		}
-	}
-	err := a.settingService.UpdateAllSetting(allSetting, service.SecretClears{
+	err := a.settingService.UpdateAllSettingWithCode(allSetting, service.SecretClears{
 		TgBotToken:       form.ClearTgBotToken,
 		LdapPassword:     form.ClearLdapPassword,
 		SmtpPassword:     form.ClearSmtpPassword,
 		DiscordBotToken:  form.ClearDiscordBotToken,
 		WechatWebhookURL: form.ClearWechatWebhookURL,
 		WechatToken:      form.ClearWechatToken,
-	})
-	if err == nil && twoFactorErr == nil && !oldTwoFactor && allSetting.TwoFactorEnable {
-		if bumpErr := a.userService.BumpLoginEpoch(); bumpErr != nil {
-			err = bumpErr
-		}
-	}
+	}, form.TwoFactorCode)
 	if err == nil && form.PanelOutbound != oldPanelOutbound {
 		// The egress bridge lives in the generated config; reconcile the
 		// running core. One SOCKS inbound plus one routing rule — both
@@ -210,7 +191,7 @@ func (a *SettingController) updateUser(c *gin.Context) {
 		return
 	}
 	user := session.GetLoginUser(c)
-	if user.Username != form.OldUsername || !crypto.CheckPasswordHash(user.Password, form.OldPassword) {
+	if user == nil || user.Username != form.OldUsername || !crypto.CheckPasswordHash(user.Password, form.OldPassword) {
 		jsonMsg(c, I18nWeb(c, "pages.settings.toasts.modifyUserError"), errors.New(I18nWeb(c, "pages.settings.toasts.originalUserPassIncorrect")))
 		return
 	}
@@ -222,10 +203,8 @@ func (a *SettingController) updateUser(c *gin.Context) {
 		jsonMsg(c, I18nWeb(c, "pages.settings.toasts.modifyUserError"), err)
 		return
 	}
-	err = a.userService.UpdateUser(user.Id, form.NewUsername, form.NewPassword)
+	err = a.userService.UpdateUser(user, form.NewUsername, form.NewPassword)
 	if err == nil {
-		user.Username = form.NewUsername
-		user.Password, _ = crypto.HashPasswordAsBcrypt(form.NewPassword)
 		if saveErr := session.SetLoginUser(c, user); saveErr != nil {
 			err = saveErr
 		}
@@ -235,12 +214,24 @@ func (a *SettingController) updateUser(c *gin.Context) {
 
 // restartPanel restarts the panel service after a delay.
 func (a *SettingController) restartPanel(c *gin.Context) {
-	answer := entity.PanelRestart{TLS: c.Request.TLS != nil, NextTLS: a.settingService.DirectHTTPSConfigured()}
+	tlsConfig, err := a.settingService.PanelTLSConfig()
+	if err == nil {
+		var subEnabled bool
+		subEnabled, err = a.settingService.GetSubEnable()
+		if err == nil && subEnabled {
+			_, err = a.settingService.SubscriptionTLSConfig()
+		}
+	}
+	if err != nil {
+		jsonMsg(c, "", err)
+		return
+	}
+	answer := entity.PanelRestart{TLS: c.Request.TLS != nil, NextTLS: tlsConfig != nil}
 	if addr, ok := c.Request.Context().Value(http.LocalAddrContextKey).(*net.TCPAddr); ok {
 		answer.Port = addr.Port
 	}
 	answer.NextPort, _ = a.settingService.GetListenPort()
-	err := a.panelService.RestartPanel(time.Second * 3)
+	err = a.panelService.RestartPanel(time.Second * 3)
 	jsonMsgObj(c, I18nWeb(c, "pages.settings.restartPanelSuccess"), answer, err)
 }
 

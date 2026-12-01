@@ -124,9 +124,6 @@
           "ldapInboundTags": {
             "type": "string"
           },
-          "ldapInsecureSkipVerify": {
-            "type": "boolean"
-          },
           "ldapInvertFlag": {
             "type": "boolean"
           },
@@ -727,7 +724,6 @@
           "ldapFlagField",
           "ldapHost",
           "ldapInboundTags",
-          "ldapInsecureSkipVerify",
           "ldapInvertFlag",
           "ldapPassword",
           "ldapPort",
@@ -1030,9 +1026,6 @@
           },
           "ldapInboundTags": {
             "type": "string"
-          },
-          "ldapInsecureSkipVerify": {
-            "type": "boolean"
           },
           "ldapInvertFlag": {
             "type": "boolean"
@@ -1644,7 +1637,6 @@
           "ldapFlagField",
           "ldapHost",
           "ldapInboundTags",
-          "ldapInsecureSkipVerify",
           "ldapInvertFlag",
           "ldapPassword",
           "ldapPort",
@@ -5394,7 +5386,7 @@
             "type": "string"
           },
           "certSubject": {
-            "example": "cloudflare.com",
+            "example": "*.google.com",
             "type": "string"
           },
           "certValid": {
@@ -5414,11 +5406,11 @@
             "type": "boolean"
           },
           "host": {
-            "example": "www.cloudflare.com",
+            "example": "dl.google.com",
             "type": "string"
           },
           "ip": {
-            "example": "104.16.124.96",
+            "example": "192.0.2.10",
             "type": "string"
           },
           "latencyMs": {
@@ -5448,7 +5440,7 @@
             "type": "array"
           },
           "target": {
-            "example": "www.cloudflare.com:443",
+            "example": "dl.google.com:443",
             "type": "string"
           },
           "tls13": {
@@ -5780,90 +5772,6 @@
           "id",
           "key",
           "value"
-        ],
-        "type": "object"
-      },
-      "Sponsor": {
-        "description": "Sponsor is one paid placement published in the repo's sponsors.json.",
-        "properties": {
-          "enable": {
-            "example": true,
-            "nullable": true,
-            "type": "boolean"
-          },
-          "from": {
-            "example": "2026-10-01T00:00:00Z",
-            "format": "date-time",
-            "nullable": true,
-            "type": "string"
-          },
-          "id": {
-            "example": "acme-2026-10",
-            "type": "string"
-          },
-          "link": {
-            "example": "https://acme.example/?utm_source=3x-ui",
-            "type": "string"
-          },
-          "logo": {
-            "example": "/sponsors/logo/acme.png",
-            "type": "string"
-          },
-          "name": {
-            "example": "Acme VPS",
-            "type": "string"
-          },
-          "slots": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "text": {
-            "additionalProperties": {
-              "type": "string"
-            },
-            "type": "object"
-          },
-          "title": {
-            "additionalProperties": {
-              "type": "string"
-            },
-            "type": "object"
-          },
-          "until": {
-            "example": "2026-11-01T00:00:00Z",
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "link",
-          "name",
-          "slots",
-          "text",
-          "title",
-          "until"
-        ],
-        "type": "object"
-      },
-      "SponsorList": {
-        "description": "SponsorList is the active sponsor set plus the contact link for new sponsors.",
-        "properties": {
-          "contact": {
-            "example": "https://t.me/example",
-            "type": "string"
-          },
-          "sponsors": {
-            "items": {
-              "$ref": "#/components/schemas/Sponsor"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "sponsors"
         ],
         "type": "object"
       },
@@ -6531,7 +6439,7 @@
         "tags": [
           "Authentication"
         ],
-        "summary": "Clear the session cookie. Requires the CSRF header for browser sessions.",
+        "summary": "Revoke the current browser login on the server and clear its cookie. Requires the CSRF header.",
         "operationId": "post_logout",
         "responses": {
           "200": {
@@ -6586,60 +6494,6 @@
                 "example": {
                   "success": true,
                   "obj": "csrf-token-string"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/sponsors": {
-      "get": {
-        "tags": [
-          "Authentication"
-        ],
-        "summary": "Public. Active paid sponsor placements read from the project sponsors.json (cached for 1h); entries outside their from/until window are dropped. Logos are proxied by the panel at /sponsors/logo/{name}. Used by the login page and panel sponsor slots.",
-        "operationId": "get_sponsors",
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "type": "boolean"
-                    },
-                    "msg": {
-                      "type": "string"
-                    },
-                    "obj": {
-                      "$ref": "#/components/schemas/SponsorList"
-                    }
-                  }
-                },
-                "example": {
-                  "success": true,
-                  "obj": {
-                    "contact": "https://t.me/example",
-                    "sponsors": [
-                      {
-                        "enable": true,
-                        "from": "2026-10-01T00:00:00Z",
-                        "id": "acme-2026-10",
-                        "link": "https://acme.example/?utm_source=3x-ui",
-                        "logo": "/sponsors/logo/acme.png",
-                        "name": "Acme VPS",
-                        "slots": [
-                          ""
-                        ],
-                        "text": {},
-                        "title": {},
-                        "until": "2026-11-01T00:00:00Z"
-                      }
-                    ]
-                  }
                 }
               }
             }
@@ -8380,7 +8234,7 @@
         "tags": [
           "Server"
         ],
-        "summary": "Check whether a newer 3x-ui release is available on GitHub.",
+        "summary": "Return the installed panel version and the manual update channel.",
         "operationId": "get_panel_api_server_getPanelUpdateInfo",
         "responses": {
           "200": {
@@ -8410,7 +8264,7 @@
         "tags": [
           "Server"
         ],
-        "summary": "Report the outcome of the most recently launched panel self-update (see POST updatePanel). Compare the returned runId against the one updatePanel returned to tell this run apart from a stale result.",
+        "summary": "Read the last recorded update status, when available.",
         "operationId": "get_panel_api_server_getUpdateStatus",
         "responses": {
           "200": {
@@ -8961,24 +8815,8 @@
         "tags": [
           "Server"
         ],
-        "summary": "Self-update the panel to the latest version. The server restarts on success. Bearer-token callers need admin or node-admin scope.",
+        "summary": "Compatibility endpoint. Panel updates require manual deployment of this fork.",
         "operationId": "post_panel_api_server_updatePanel",
-        "requestBody": {
-          "required": false,
-          "content": {
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "dev": {
-                    "type": "boolean",
-                    "description": "Override this run's channel. Omit to use the panel's configured channel."
-                  }
-                }
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
             "description": "Successful response",
@@ -8997,10 +8835,8 @@
                   }
                 },
                 "example": {
-                  "success": true,
-                  "obj": {
-                    "runId": "1735689600123456789"
-                  }
+                  "success": false,
+                  "msg": "Panel updates require manual deployment."
                 }
               }
             }
@@ -9013,27 +8849,8 @@
         "tags": [
           "Server"
         ],
-        "summary": "Toggle the panel update channel between stable and the rolling per-commit dev release. Only effective on dev builds.",
+        "summary": "Compatibility endpoint. Panel updates require manual deployment of this fork.",
         "operationId": "post_panel_api_server_setUpdateChannel",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "dev": {
-                    "type": "boolean",
-                    "description": "true = dev channel, false = stable."
-                  }
-                },
-                "required": [
-                  "dev"
-                ]
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
             "description": "Successful response",
@@ -9050,6 +8867,10 @@
                     },
                     "obj": {}
                   }
+                },
+                "example": {
+                  "success": false,
+                  "msg": "Panel updates require manual deployment."
                 }
               }
             }
@@ -9633,7 +9454,7 @@
                 "properties": {
                   "target": {
                     "type": "string",
-                    "description": "Candidate target as host or host:port (default port 443), e.g. www.cloudflare.com:443."
+                    "description": "Candidate target as host or host:port (default port 443), e.g. dl.google.com:443."
                   },
                   "sni": {
                     "type": "string",
@@ -9681,13 +9502,13 @@
                     "certChainBytes": 3427,
                     "certChainValid": true,
                     "certIssuer": "Google Trust Services",
-                    "certSubject": "cloudflare.com",
+                    "certSubject": "*.google.com",
                     "certValid": true,
                     "curveID": "X25519",
                     "feasible": true,
                     "h2": true,
-                    "host": "www.cloudflare.com",
-                    "ip": "104.16.124.96",
+                    "host": "dl.google.com",
+                    "ip": "192.0.2.10",
                     "latencyMs": 180,
                     "notAfter": "2026-08-01T00:00:00Z",
                     "port": 443,
@@ -9696,7 +9517,7 @@
                     "serverNames": [
                       ""
                     ],
-                    "target": "www.cloudflare.com:443",
+                    "target": "dl.google.com:443",
                     "tls13": true,
                     "tlsVersion": "1.3",
                     "x25519": true
@@ -9724,7 +9545,7 @@
                 "properties": {
                   "targets": {
                     "type": "string",
-                    "description": "Optional comma-separated tokens: domain[:port], IP[:port], or CIDR (e.g. 104.16.0.0/24). When omitted, the realityScanCandidates setting is probed (the built-in seed list if that setting is empty)."
+                    "description": "Optional comma-separated tokens: domain[:port], IP[:port], or CIDR (e.g. 192.0.2.0/24). When omitted, the realityScanCandidates setting is probed (the built-in seed list if that setting is empty)."
                   }
                 }
               }
@@ -9761,13 +9582,13 @@
                       "certChainBytes": 3427,
                       "certChainValid": true,
                       "certIssuer": "Google Trust Services",
-                      "certSubject": "cloudflare.com",
+                      "certSubject": "*.google.com",
                       "certValid": true,
                       "curveID": "X25519",
                       "feasible": true,
                       "h2": true,
-                      "host": "www.cloudflare.com",
-                      "ip": "104.16.124.96",
+                      "host": "dl.google.com",
+                      "ip": "192.0.2.10",
                       "latencyMs": 180,
                       "notAfter": "2026-08-01T00:00:00Z",
                       "port": 443,
@@ -9776,7 +9597,7 @@
                       "serverNames": [
                         ""
                       ],
-                      "target": "www.cloudflare.com:443",
+                      "target": "dl.google.com:443",
                       "tls13": true,
                       "tlsVersion": "1.3",
                       "x25519": true
@@ -14758,26 +14579,8 @@
         "tags": [
           "Nodes"
         ],
-        "summary": "Trigger the official panel self-updater on each given node (downloads the latest release and restarts). Only enabled, online nodes are updated; offline/disabled ones are reported as skipped. Set \"dev\": true to move the nodes to the rolling per-commit dev channel instead of the latest stable release. Returns a per-node result list.",
+        "summary": "Compatibility endpoint. Panel updates require manual deployment of this fork.",
         "operationId": "post_panel_api_nodes_updatePanel",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              },
-              "example": {
-                "ids": [
-                  1,
-                  2,
-                  3
-                ],
-                "dev": false
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
             "description": "Successful response",
@@ -14796,20 +14599,8 @@
                   }
                 },
                 "example": {
-                  "success": true,
-                  "obj": [
-                    {
-                      "id": 1,
-                      "name": "de-1",
-                      "ok": true
-                    },
-                    {
-                      "id": 2,
-                      "name": "fr-1",
-                      "ok": false,
-                      "error": "node is offline"
-                    }
-                  ]
+                  "success": false,
+                  "msg": "Panel updates require manual deployment."
                 }
               }
             }
@@ -16244,13 +16035,13 @@
                     "certChainBytes": 3427,
                     "certChainValid": true,
                     "certIssuer": "Google Trust Services",
-                    "certSubject": "cloudflare.com",
+                    "certSubject": "*.google.com",
                     "certValid": true,
                     "curveID": "X25519",
                     "feasible": true,
                     "h2": true,
-                    "host": "www.cloudflare.com",
-                    "ip": "104.16.124.96",
+                    "host": "dl.google.com",
+                    "ip": "192.0.2.10",
                     "latencyMs": 180,
                     "notAfter": "2026-08-01T00:00:00Z",
                     "port": 443,
@@ -16259,7 +16050,7 @@
                     "serverNames": [
                       ""
                     ],
-                    "target": "www.cloudflare.com:443",
+                    "target": "dl.google.com:443",
                     "tls13": true,
                     "tlsVersion": "1.3",
                     "x25519": true
@@ -16539,7 +16330,7 @@
         "tags": [
           "Settings"
         ],
-        "summary": "Change the panel admin username and password. Requires the current credentials for verification. The session is refreshed with the new values on success.",
+        "summary": "Change the administrator credentials and invalidate earlier logins. Supply the current credentials and a TOTP code if enabled. The authenticator is preserved.",
         "operationId": "post_panel_api_setting_updateUser",
         "requestBody": {
           "required": true,
@@ -16555,6 +16346,10 @@
                   "oldPassword": {
                     "type": "string",
                     "description": "Current admin password."
+                  },
+                  "twoFactorCode": {
+                    "type": "string",
+                    "description": "Current TOTP code when enabled."
                   },
                   "newUsername": {
                     "type": "string",
@@ -16611,7 +16406,7 @@
         ],
         "summary": "Restart the entire 3x-ui process after a 3-second grace period. The connection drops immediately; the panel comes back online ~5-10 seconds later.",
         "operationId": "post_panel_api_setting_restartPanel",
-        "description": "The answer names the listener that took the call (port, tls) and the one the restarted panel opens (nextPort, nextTls), with XUI_PORT and an unloadable certificate pair already applied. A client reaching the panel through a proxy or a port mapping compares port and tls with the address it used, and follows a change only where they match.",
+        "description": "The answer names the listener that took the call (port, tls) and the one the restarted panel opens (nextPort, nextTls), including any XUI_PORT override. Invalid certificate settings prevent the restart. A client reaching the panel through a proxy or a port mapping compares port and tls with the address it used, and follows a change only where they match.",
         "responses": {
           "200": {
             "description": "Successful response",

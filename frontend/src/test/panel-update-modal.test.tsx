@@ -15,6 +15,25 @@ describe('panel update modal', () => {
     vi.mocked(HttpUtil.post).mockReset();
   });
 
+  it('shows manual deployment guidance without offering an update', () => {
+    renderWithProviders(
+      <PanelUpdateModal
+        open
+        info={{
+          channel: 'manual',
+          currentVersion: '1.0',
+          latestVersion: '',
+          updateAvailable: false,
+        }}
+        onClose={vi.fn()}
+        onBusy={vi.fn()}
+      />,
+    );
+    expect(screen.queryByText(/Deploy a reviewed build/)).not.toBeNull();
+    expect(screen.queryByRole('button', { name: /Update Panel/ })).toBeNull();
+    expect(screen.queryByRole('switch')).toBeNull();
+  });
+
   it('lets the confirmation close before the update request finishes', () => {
     const confirm = vi.fn();
     const useModal = vi.spyOn(Modal, 'useModal').mockReturnValue([

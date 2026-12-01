@@ -1,6 +1,6 @@
 ---
 title: Installation
-description: Install 3x-ui via the official script (stable, pinned, or dev-latest), unattended/cloud-init, or Docker — and choose SQLite or PostgreSQL.
+description: Build and install this fork from a reviewed checkout with Docker Compose.
 icon: Download
 ---
 
@@ -9,97 +9,24 @@ Fedora, CentOS, RHEL, AlmaLinux, Rocky Linux, Oracle Linux, Amazon Linux,
 Virtuozzo, Arch, Manjaro, openSUSE (Tumbleweed/Leap), Alpine — and Windows,
 across `amd64`, `386`, `arm64`, `armv7`, `armv6`, `armv5`, and `s390x`.
 
-<Callout type="warn">
-  Run the script installer as **root** (or with `sudo`). It installs a service,
-  sets up the `x-ui` management command, and enables the panel on boot.
-</Callout>
+## Install this fork
 
-<Tabs items={['Script', 'Docker', 'Manual']}>
-
-<Tab value="Script">
-
-The official script is the recommended path. During installation it generates a
-**random** username, password, and access (web base) path, sets up the service,
-and installs the `x-ui` management command.
-
-```bash title="latest stable"
-bash <(curl -Ls https://raw.githubusercontent.com/mhsanaei/3x-ui/master/install.sh)
-```
-
-Install a **specific version** by appending its tag:
-
-```bash title="pinned version"
-bash <(curl -Ls https://raw.githubusercontent.com/mhsanaei/3x-ui/master/install.sh) v3.4.0
-```
-
-Install the rolling **dev** build (the latest per-commit pre-release from `main`
-— not a stable release) by passing `dev-latest`:
-
-```bash title="rolling dev build"
-bash <(curl -Ls https://raw.githubusercontent.com/mhsanaei/3x-ui/master/install.sh) dev-latest
-```
-
-When it finishes, note the printed login details and run `x-ui` to open the
-[management menu](/docs/guide/update-uninstall#the-x-ui-management-menu), then
-continue to [First login](/docs/guide/first-login).
-
-</Tab>
-
-<Tab value="Docker">
-
-The default Compose setup uses SQLite. Clone the repo (or copy its
-`docker-compose.yml` and `Dockerfile`) and start it:
+Clone the [main branch](https://github.com/clyecao/3x-ui/tree/main) on the server and build the panel with Docker Compose.
 
 ```bash
-docker compose up -d
+git clone --branch main --single-branch https://github.com/clyecao/3x-ui.git &&
+  cd 3x-ui &&
+  docker compose up -d --build
 ```
 
-To run with the bundled **PostgreSQL** service, uncomment the two `XUI_DB_*`
-lines in `docker-compose.yml` and start with the profile:
+The default Compose configuration publishes the panel on `127.0.0.1:2053` and
+keeps the database in `db/` and certificates in `cert/`. For remote access, use
+an SSH tunnel or a [TLS reverse proxy](/docs/operations/reverse-proxy).
 
-```bash
-docker compose --profile postgres up -d
-```
-
-Prefer the prebuilt image? It's published to the GitHub Container Registry. The
-image bundles Fail2ban (for [IP limits](/docs/operations/security)), which bans
-with `iptables` and therefore needs `NET_ADMIN` (and `NET_RAW` for IPv6) —
-otherwise bans are logged but never applied:
-
-```bash title="docker run"
-docker run -d \
-  --cap-add=NET_ADMIN \
-  --cap-add=NET_RAW \
-  -e XUI_ENABLE_FAIL2BAN=true \
-  -v $PWD/db/:/etc/x-ui/ \
-  -v $PWD/cert/:/root/cert/ \
-  --network=host \
-  --restart=unless-stopped \
-  --name 3x-ui \
-  ghcr.io/mhsanaei/3x-ui:latest
-```
-
-The `db/` volume holds the SQLite database (`/etc/x-ui/x-ui.db`) and `cert/`
-holds TLS certificates, so your data survives upgrades.
-
-</Tab>
-
-<Tab value="Manual">
-
-For advanced users, download a release archive for your architecture from the
-[releases page](https://github.com/MHSanaei/3x-ui/releases), extract it, and run
-the binary as a systemd service. The install script automates exactly these
-steps, so it's preferred unless you have a specific reason to install by hand.
-
-</Tab>
-
-</Tabs>
-
-## Build your install command
-
-Tailor the command to your setup:
-
-<InstallCommandBuilder />
+For a native deployment, build the frontend with `npm ci --prefix frontend` and
+`npm --prefix frontend run build`, then build the executable with
+`go build -o build/x-ui .`. Package it with the matching runtime assets and
+service files for your platform. Back up the database before updating.
 
 ## Choose a database
 
@@ -112,20 +39,14 @@ You pick the storage backend at install time:
 See [Database](/docs/reference/database) for details and SQLite→PostgreSQL
 migration.
 
-## Unattended / cloud-init
+## Upstream tooling
 
-The installer also runs **non-interactively** for automation. Set
-`XUI_NONINTERACTIVE=1` (or run with no TTY) and it installs end-to-end with zero
-prompts, generating random credentials and writing them to
-`/etc/x-ui/install-result.env`:
-
-```bash
-XUI_NONINTERACTIVE=1 bash <(curl -Ls https://raw.githubusercontent.com/mhsanaei/3x-ui/master/install.sh)
-```
-
-The repo's [`deploy/`](https://github.com/MHSanaei/3x-ui/tree/main/deploy)
-directory has ready-made **cloud-init** user-data for unattended installs on any
-cloud (Hetzner, AWS, DigitalOcean, Vultr, GCP, Azure, Oracle).
+The standalone `install.sh` and `update.sh` deploy the original upstream
+distribution. To use them intentionally, supply a stable `vX.Y.Z` argument,
+the release's full source commit in `XUI_UPSTREAM_COMMIT`, and a trusted
+SHA-256 of the archive for your platform in `XUI_UPSTREAM_SHA256`.
+Get both pins through an independent trusted channel. The scripts also require
+the published checksum to match the archive.
 
 ## Next steps
 

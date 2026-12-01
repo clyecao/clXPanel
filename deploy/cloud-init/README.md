@@ -1,4 +1,6 @@
-# 3x-ui via cloud-init
+# Upstream releases via cloud-init
+
+The cloud-init template installs MHSanaei/3x-ui using the upstream installer. To deploy clyecao/3x-ui from `main`, follow the [Docker Compose instructions](../../README.md#quick-start).
 
 A single [`cloud-init.yaml`](cloud-init.yaml) user-data file that installs 3x-ui
 non-interactively on a fresh Ubuntu/Debian VM and generates **unique random

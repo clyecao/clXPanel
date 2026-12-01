@@ -121,8 +121,6 @@
     "routing": "ルーティング",
     "outbounds": "アウトバウンド",
     "apiDocs": "API ドキュメント",
-    "donate": "寄付",
-    "sponsors": "スポンサー",
     "hosts": "ホスト",
     "docs": "ドキュメント",
     "openMenu": "メニューを開く",
@@ -172,7 +170,6 @@
       "devChannelWarning": "開発ビルドは main の各コミットを追跡し、安定版ではありません。自動ダウングレードはありません。",
       "currentCommit": "現在のコミット",
       "latestCommit": "最新のコミット",
-      "updateChannelChanged": "更新チャンネルを変更しました",
       "xrayStatusUnknown": "不明",
       "xrayStatusRunning": "実行中",
       "xrayStatusStop": "停止",
@@ -229,7 +226,7 @@
       "xraySwitchVersionPopover": "Xrayの更新が成功しました",
       "panelUpdateDialog": "本当にパネルを更新しますか？",
       "panelUpdateDialogDesc": "これにより3X-UIが#version#に更新され、パネルサービスが再起動されます。",
-      "panelUpdateStartedPopover": "パネルの更新を開始しました",
+      "manualPanelUpdate": "パネルを更新するには、このフォークのレビュー済みビルドをデプロイしてください。",
       "panelUpdateFailedTitle": "パネルの更新に失敗しました",
       "panelUpdateFailedDesc": "更新が正常に完了しませんでした。サーバーのログを確認するか、コマンドラインで「x-ui update」を実行してください。",
       "panelUpdateUnknownTitle": "更新が完了したか確認できませんでした",
@@ -696,7 +693,7 @@
         "maxTimeDiff": "最大時間差 (ms)",
         "minClientVer": "最小クライアントバージョン",
         "maxClientVer": "最大クライアントバージョン",
-        "minClientVerHint": "Xray-core v26.9.8 以降では、空欄は下限なしを意味し、Mihomo や sing-box などのサードパーティコアを含むあらゆるクライアントバージョンを受け入れます。v26.7.11〜v26.9.7 のコアは空欄時に組み込みの最低バージョン 26.3.27 を適用するため、これらのクライアントを受け入れるには 1.0.0 を設定してください。古いバージョンを申告するクライアントを拒否するにはバージョンを設定してください。",
+        "minClientVerHint": "空欄の場合、設定済みの上限が 1.8.2 未満であればその範囲を維持し、それ以外は 1.8.2 を下限にします。上限までのすべてのバージョンを許可するには 0.0.0 を入力してください。",
         "maxClientVerHint": "空欄は上限なしを意味します。設定する場合は最小クライアントバージョンを下回ってはいけません。下回るとすべてのクライアントが拒否されます。",
         "clientVerInvalid": "クライアントバージョンはドット区切りの数値（最大 3 つ、各 0-255）で指定してください（例：26.3.27）",
         "maxClientVerBelowMin": "最大クライアントバージョンは最小クライアントバージョンを下回れません",
@@ -1537,9 +1534,7 @@
         "enable": "LDAP 同期を有効化",
         "host": "LDAP host",
         "port": "LDAP ポート",
-        "useTls": "TLS (LDAPS) を使用",
-        "skipTlsVerify": "TLS 証明書の検証をスキップ",
-        "skipTlsVerifyDesc": "安全ではありません — サーバー証明書の検証を無効化します。内部/信頼できない CA でのみ使用してください。",
+        "useTls": "TLS",
         "bindDn": "Bind DN",
         "passwordConfigured": "設定済み;現在のパスワードを保持するには空のままにします。",
         "passwordUnconfigured": "未設定。",
@@ -2690,15 +2685,6 @@
         "badVlessRoute": "0〜65535 の単一の数値を入力してください"
       },
       "dragToReorder": "ドラッグして {name} を並べ替え"
-    },
-    "sponsors": {
-      "title": "スポンサー",
-      "intro": "3X-UI の開発を支援している企業です。スポンサーリンクは新しいタブで開きます。",
-      "become": "スポンサーになる",
-      "tag": "スポンサー",
-      "visit": "訪問",
-      "yourBrand": "ここにあなたのブランドを",
-      "yourBrandText": "毎日 3X-UI を開く何千人ものサーバー管理者に御社をアピールできます。"
     }
   },
   "tgbot": {

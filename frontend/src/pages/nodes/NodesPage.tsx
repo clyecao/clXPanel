@@ -91,11 +91,11 @@ export default function NodesPage() {
     restart,
   } = useNodeMutations();
 
-  const { data: latestVersion = '' } = useQuery({
+  const { data: updateInfo } = useQuery({
     queryKey: ['server', 'panelUpdateInfo'],
     queryFn: async () => {
       const msg = await HttpUtil.get<PanelUpdateInfo>('/panel/api/server/getPanelUpdateInfo');
-      return msg?.obj?.latestVersion || '';
+      return msg?.obj ?? null;
     },
     staleTime: 5 * 60 * 1000,
   });
@@ -412,7 +412,7 @@ export default function NodesPage() {
                       nodesUpdatedAt={nodesUpdatedAt}
                       loading={loading}
                       isMobile={isMobile}
-                      latestVersion={latestVersion}
+                      latestVersion={updateInfo?.latestVersion || ''}
                       selectedIds={selectedIds}
                       onSelectionChange={setSelectedIds}
                       onAdd={onAdd}
@@ -421,8 +421,12 @@ export default function NodesPage() {
                       onDelete={onDelete}
                       onProbe={onProbe}
                       onToggleEnable={onToggleEnable}
-                      onUpdateNode={onUpdateNode}
-                      onUpdateSelected={onUpdateSelected}
+                      onUpdateNode={
+                        updateInfo && updateInfo.channel !== 'manual' ? onUpdateNode : undefined
+                      }
+                      onUpdateSelected={
+                        updateInfo && updateInfo.channel !== 'manual' ? onUpdateSelected : undefined
+                      }
                       onRestart={onRestart}
                       restartingIds={restartingIds}
                     />

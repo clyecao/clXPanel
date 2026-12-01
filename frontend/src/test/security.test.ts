@@ -29,6 +29,21 @@ describe('SecuritySettingsSchema fixtures', () => {
   }
 });
 
+describe('REALITY minimum client version', () => {
+  it.each([
+    [{}, '1.8.2'],
+    [{ minClientVer: '' }, '1.8.2'],
+    [{ minClientVer: null }, '1.8.2'],
+    [{ minClientVer: '0.0.0' }, '0.0.0'],
+    [{ minClientVer: '26.3.27' }, '26.3.27'],
+    [{ maxClientVer: '1.8' }, ''],
+    [{ maxClientVer: '1.8.2' }, '1.8.2'],
+    [{ maxClientVer: '1.10' }, '1.8.2'],
+  ])('parses %j with a minimum of %s', (settings, expected) => {
+    expect(RealityStreamSettingsSchema.parse(settings).minClientVer).toBe(expected);
+  });
+});
+
 describe('RealityStreamSettingsSchema dest -> target alias', () => {
   it('maps legacy `dest` to `target` when `target` is absent', () => {
     const parsed = RealityStreamSettingsSchema.parse({

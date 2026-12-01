@@ -8,11 +8,11 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/gin-gonic/gin"
+
 	"github.com/mhsanaei/3x-ui/v3/internal/logger"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/middleware"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service"
-
-	"github.com/gin-gonic/gin"
 )
 
 type NodeController struct {
@@ -40,7 +40,7 @@ func (a *NodeController) initRouter(g *gin.RouterGroup) {
 	g.POST("/certFingerprint", a.certFingerprint)
 	g.POST("/inbounds", a.inbounds)
 	g.POST("/probe/:id", a.probe)
-	g.POST("/updatePanel", a.updatePanel)
+	g.POST("/updatePanel", manualPanelUpdate)
 	g.POST("/restartXray/:id", a.restartXray)
 	g.POST("/restartPanel/:id", a.restartPanel)
 	g.GET("/history/:id/:metric/:bucket", a.history)
@@ -332,23 +332,6 @@ func (a *NodeController) probe(c *gin.Context) {
 		return
 	}
 	jsonObj(c, patch.ToUI(probeErr == nil), nil)
-}
-
-func (a *NodeController) updatePanel(c *gin.Context) {
-	var req struct {
-		Ids []int `json:"ids"`
-		Dev bool  `json:"dev"`
-	}
-	if err := c.ShouldBindJSON(&req); err != nil {
-		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), err)
-		return
-	}
-	if len(req.Ids) == 0 {
-		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), fmt.Errorf("no nodes selected"))
-		return
-	}
-	results, err := a.nodeService.UpdatePanels(req.Ids, req.Dev)
-	jsonMsgObj(c, I18nWeb(c, "pages.nodes.toasts.updateStarted"), results, err)
 }
 
 func (a *NodeController) restartXray(c *gin.Context) {

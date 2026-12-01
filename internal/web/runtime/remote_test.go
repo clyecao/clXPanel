@@ -366,6 +366,23 @@ func TestWireInboundStripsNodeTagOnPush(t *testing.T) {
 	}
 }
 
+func TestWireInboundSendsRealityMinVersion(t *testing.T) {
+	in := &model.Inbound{Protocol: model.Trojan, StreamSettings: `{"security":"reality","realitySettings":{"shortIds":["abcd"]}}`}
+	var wire struct {
+		RealitySettings struct {
+			MinClientVer string
+			ShortIDs     []string
+		}
+	}
+	if err := json.Unmarshal([]byte(wireInbound(in, 2).Get("streamSettings")), &wire); err != nil {
+		t.Fatal(err)
+	}
+	got := wire.RealitySettings
+	if got.MinClientVer != "1.8.2" || len(got.ShortIDs) != 1 || got.ShortIDs[0] != "abcd" {
+		t.Fatalf("unexpected remote REALITY settings: %+v", got)
+	}
+}
+
 func TestSanitizeStreamSettingsForRemote(t *testing.T) {
 	tests := []struct {
 		name  string

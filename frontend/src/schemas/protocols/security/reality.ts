@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
+import { validateRealityMaxClientVer } from '@/lib/xray/stream-wire-normalize';
 import { UtlsFingerprintSchema } from '@/schemas/protocols/security/tls';
+
+const defaultRealityMinClientVer = '1.8.2';
 
 // Reality client-side handshake config (sits under the inbound's
 // realitySettings.settings on the wire — the panel's class names the field
@@ -34,15 +37,20 @@ export type RealityLimitFallback = z.infer<typeof RealityLimitFallbackSchema>;
 // an empty (required) Target field even though it runs fine, and re-saving
 // it serializes the blank `target` and drops the working `dest` — silently
 // breaking REALITY on the next xray restart.
-const aliasRealityDest = (value: unknown): unknown => {
-  if (value && typeof value === 'object' && !Array.isArray(value)) {
-    const obj = value as Record<string, unknown>;
-    const hasTarget = typeof obj.target === 'string' && obj.target !== '';
-    if (!hasTarget && typeof obj.dest === 'string' && obj.dest !== '') {
-      return { ...obj, target: obj.dest };
-    }
+const normalizeRealitySettings = (value: unknown): unknown => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
+  const settings = { ...(value as Record<string, unknown>) };
+  const hasTarget = typeof settings.target === 'string' && settings.target !== '';
+  if (!hasTarget && typeof settings.dest === 'string' && settings.dest !== '') {
+    settings.target = settings.dest;
   }
-  return value;
+  if (settings.minClientVer == null || settings.minClientVer === '') {
+    const max = typeof settings.maxClientVer === 'string' ? settings.maxClientVer : '';
+    settings.minClientVer = validateRealityMaxClientVer(max, defaultRealityMinClientVer)
+      ? ''
+      : defaultRealityMinClientVer;
+  }
+  return settings;
 };
 
 // Reality stream payload. `serverNames` and `shortIds` are stored as
@@ -51,7 +59,7 @@ const aliasRealityDest = (value: unknown): unknown => {
 // Reality piggybacks on; the panel auto-generates random target+SNI when
 // blank.
 export const RealityStreamSettingsSchema = z.preprocess(
-  aliasRealityDest,
+  normalizeRealitySettings,
   z.object({
     show: z.boolean().default(false),
     xver: z.number().int().min(0).default(0),

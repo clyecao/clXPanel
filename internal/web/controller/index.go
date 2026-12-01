@@ -5,15 +5,14 @@ import (
 	"text/template"
 	"time"
 
+	"github.com/gin-gonic/gin"
+
 	"github.com/mhsanaei/3x-ui/v3/internal/logger"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/entity"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/middleware"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service/panel"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/service/tgbot"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/session"
-
-	"github.com/gin-gonic/gin"
 )
 
 // LoginForm represents the login request structure.
@@ -29,7 +28,6 @@ type IndexController struct {
 
 	settingService service.SettingService
 	userService    panel.UserService
-	panelService   panel.PanelService
 	tgbot          tgbot.Tgbot
 }
 
@@ -44,35 +42,11 @@ func NewIndexController(g *gin.RouterGroup) *IndexController {
 func (a *IndexController) initRouter(g *gin.RouterGroup) {
 	g.GET("/", a.index)
 	g.GET("/csrf-token", a.csrfToken)
-	g.GET("/sponsors", a.sponsors)
-	g.GET("/sponsors/logo/:name", a.sponsorLogo)
 
 	// The route carries three short fields; anything longer is refused unread.
 	g.POST("/login", middleware.MaxBodyBytes(16<<10), middleware.CSRFMiddleware(getRemoteIp), a.login)
 	g.POST("/logout", middleware.CSRFMiddleware(getRemoteIp), a.logout)
 	g.POST("/getTwoFactorEnable", middleware.CSRFMiddleware(getRemoteIp), a.getTwoFactorEnable)
-}
-
-// sponsors is public so the login page can render its slot; failures stay silent.
-func (a *IndexController) sponsors(c *gin.Context) {
-	list, err := a.panelService.GetSponsors()
-	if err != nil {
-		logger.Debug("sponsors fetch failed:", err)
-		c.JSON(http.StatusOK, entity.Msg{Success: false})
-		return
-	}
-	jsonObj(c, list, nil)
-}
-
-func (a *IndexController) sponsorLogo(c *gin.Context) {
-	data, contentType, err := a.panelService.GetSponsorLogo(c.Param("name"))
-	if err != nil {
-		logger.Debug("sponsor logo failed:", err)
-		c.Status(http.StatusNotFound)
-		return
-	}
-	c.Header("Cache-Control", "public, max-age=3600")
-	c.Data(http.StatusOK, contentType, data)
 }
 
 // index handles the root route, redirecting logged-in users to the panel or showing the login page.
@@ -145,6 +119,11 @@ func (a *IndexController) login(c *gin.Context) {
 		return
 	}
 
+	if err := session.SetLoginUser(c, user); err != nil {
+		logger.Warning("Unable to save session:", err)
+		c.AbortWithStatus(http.StatusInternalServerError)
+		return
+	}
 	defaultLoginLimiter.registerSuccess(remoteIP, form.Username)
 	logger.Infof("logged in successfully: username=%q, IP=%q", form.Username, remoteIP)
 	a.tgbot.UserLoginNotify(tgbot.LoginAttempt{
@@ -153,11 +132,6 @@ func (a *IndexController) login(c *gin.Context) {
 		Time:     timeStr,
 		Status:   tgbot.LoginSuccess,
 	})
-
-	if err := session.SetLoginUser(c, user); err != nil {
-		logger.Warning("Unable to save session:", err)
-		return
-	}
 
 	jsonMsg(c, I18nWeb(c, "pages.login.toasts.successLogin"), nil)
 }
@@ -171,11 +145,13 @@ func loginFailureReason(err error) string {
 
 func (a *IndexController) logout(c *gin.Context) {
 	user := session.GetLoginUser(c)
-	if user != nil {
-		logger.Infof("logged out successfully: username=%q", user.Username)
-	}
 	if err := session.ClearSession(c); err != nil {
 		logger.Warning("Unable to clear session on logout:", err)
+		c.AbortWithStatus(http.StatusInternalServerError)
+		return
+	}
+	if user != nil {
+		logger.Infof("logged out successfully: username=%q", user.Username)
 	}
 	c.Header("Cache-Control", "no-store")
 	c.JSON(http.StatusOK, gin.H{"success": true})

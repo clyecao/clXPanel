@@ -46,8 +46,8 @@ services:
       # XUI_DB_DSN: "postgres://xui:xui@postgres:5432/xui?sslmode=disable"
     tty: true
     ports:
-      # When XUI_PORT is set, publish the same container port (for example "8080:8080").
-      - "2053:2053"
+      # When XUI_PORT is set, publish the same container port (for example "127.0.0.1:8080:8080").
+      - "127.0.0.1:2053:2053"
     restart: unless-stopped
 
   postgres:

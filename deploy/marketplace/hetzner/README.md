@@ -1,4 +1,6 @@
-# 3x-ui on Hetzner Cloud
+# Upstream 3x-ui on Hetzner Cloud
+
+The cloud-init template installs MHSanaei/3x-ui using the upstream installer. To deploy clyecao/3x-ui from `main`, follow the [Docker Compose instructions](../../../README.md#quick-start).
 
 Hetzner Cloud does **not** have a third-party image marketplace the way AWS does.
 Ship 3x-ui via **cloud-init**: each instance installs non-interactively and

@@ -31,10 +31,10 @@ _openapi:
         saving it.
       url: '#validate-any-regular-expression-with-the-backend-go-re2-compiler-without-saving-it'
     - depth: 2
-      title: Change the panel admin username and password. Requires the current
-        credentials for verification. The session is refreshed with the new
-        values on success.
-      url: '#change-the-panel-admin-username-and-password-requires-the-current-credentials-for-verification-the-session-is-refreshed-with-the-new-values-on-success'
+      title: Change the administrator credentials and invalidate earlier logins.
+        Supply the current credentials and a TOTP code if enabled. The
+        authenticator is preserved.
+      url: '#change-the-administrator-credentials-and-invalidate-earlier-logins-supply-the-current-credentials-and-a-totp-code-if-enabled-the-authenticator-is-preserved'
     - depth: 2
       title: Restart the entire 3x-ui process after a 3-second grace period. The
         connection drops immediately; the panel comes back online ~5-10 seconds
@@ -85,10 +85,10 @@ _openapi:
       - content: Validate any regular expression with the backend Go RE2 compiler
           without saving it.
         id: validate-any-regular-expression-with-the-backend-go-re2-compiler-without-saving-it
-      - content: Change the panel admin username and password. Requires the current
-          credentials for verification. The session is refreshed with the new
-          values on success.
-        id: change-the-panel-admin-username-and-password-requires-the-current-credentials-for-verification-the-session-is-refreshed-with-the-new-values-on-success
+      - content: Change the administrator credentials and invalidate earlier logins.
+          Supply the current credentials and a TOTP code if enabled. The
+          authenticator is preserved.
+        id: change-the-administrator-credentials-and-invalidate-earlier-logins-supply-the-current-credentials-and-a-totp-code-if-enabled-the-authenticator-is-preserved
       - content: Restart the entire 3x-ui process after a 3-second grace period. The
           connection drops immediately; the panel comes back online ~5-10
           seconds later.
@@ -114,10 +114,11 @@ _openapi:
         id: return-the-built-in-default-xray-json-config-template-that-ships-with-this-panel-version
     contents:
       - content: The answer names the listener that took the call (port, tls) and the
-          one the restarted panel opens (nextPort, nextTls), with XUI_PORT and
-          an unloadable certificate pair already applied. A client reaching the
-          panel through a proxy or a port mapping compares port and tls with the
-          address it used, and follows a change only where they match.
+          one the restarted panel opens (nextPort, nextTls), including any
+          XUI_PORT override. Invalid certificate settings prevent the restart. A
+          client reaching the panel through a proxy or a port mapping compares
+          port and tls with the address it used, and follows a change only where
+          they match.
         heading: restart-the-entire-3x-ui-process-after-a-3-second-grace-period-the-connection-drops-immediately-the-panel-comes-back-online-5-10-seconds-later
 ---
 

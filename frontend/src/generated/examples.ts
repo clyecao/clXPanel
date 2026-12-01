@@ -30,7 +30,6 @@ export const EXAMPLES: Record<string, unknown> = {
     "ldapFlagField": "",
     "ldapHost": "",
     "ldapInboundTags": "",
-    "ldapInsecureSkipVerify": false,
     "ldapInvertFlag": false,
     "ldapPassword": "",
     "ldapPort": 0,
@@ -245,7 +244,6 @@ export const EXAMPLES: Record<string, unknown> = {
     "ldapFlagField": "",
     "ldapHost": "",
     "ldapInboundTags": "",
-    "ldapInsecureSkipVerify": false,
     "ldapInvertFlag": false,
     "ldapPassword": "",
     "ldapPort": 0,
@@ -1387,13 +1385,13 @@ export const EXAMPLES: Record<string, unknown> = {
     "certChainBytes": 3427,
     "certChainValid": true,
     "certIssuer": "Google Trust Services",
-    "certSubject": "cloudflare.com",
+    "certSubject": "*.google.com",
     "certValid": true,
     "curveID": "X25519",
     "feasible": true,
     "h2": true,
-    "host": "www.cloudflare.com",
-    "ip": "104.16.124.96",
+    "host": "dl.google.com",
+    "ip": "192.0.2.10",
     "latencyMs": 180,
     "notAfter": "2026-08-01T00:00:00Z",
     "port": 443,
@@ -1402,7 +1400,7 @@ export const EXAMPLES: Record<string, unknown> = {
     "serverNames": [
       ""
     ],
-    "target": "www.cloudflare.com:443",
+    "target": "dl.google.com:443",
     "tls13": true,
     "tlsVersion": "1.3",
     "x25519": true
@@ -1487,39 +1485,6 @@ export const EXAMPLES: Record<string, unknown> = {
     "id": 0,
     "key": "",
     "value": ""
-  },
-  "Sponsor": {
-    "enable": true,
-    "from": "2026-10-01T00:00:00Z",
-    "id": "acme-2026-10",
-    "link": "https://acme.example/?utm_source=3x-ui",
-    "logo": "/sponsors/logo/acme.png",
-    "name": "Acme VPS",
-    "slots": [
-      ""
-    ],
-    "text": {},
-    "title": {},
-    "until": "2026-11-01T00:00:00Z"
-  },
-  "SponsorList": {
-    "contact": "https://t.me/example",
-    "sponsors": [
-      {
-        "enable": true,
-        "from": "2026-10-01T00:00:00Z",
-        "id": "acme-2026-10",
-        "link": "https://acme.example/?utm_source=3x-ui",
-        "logo": "/sponsors/logo/acme.png",
-        "name": "Acme VPS",
-        "slots": [
-          ""
-        ],
-        "text": {},
-        "title": {},
-        "until": "2026-11-01T00:00:00Z"
-      }
-    ]
   },
   "Status": {
     "amneziawg": null,

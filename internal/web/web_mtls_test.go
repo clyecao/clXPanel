@@ -5,9 +5,11 @@ import (
 	"crypto/x509"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"strconv"
 	"testing"
 
+	"github.com/mhsanaei/3x-ui/v3/internal/database/dbtest"
 	"github.com/mhsanaei/3x-ui/v3/internal/util/crypto"
 )
 
@@ -151,4 +153,16 @@ func TestApplyNodeMtls(t *testing.T) {
 			t.Fatal("a client cert from an untrusted CA must fail the handshake")
 		}
 	})
+}
+
+func TestInvalidPanelCertificatePreventsStartup(t *testing.T) {
+	dbtest.InitDB(t, filepath.Join(t.TempDir(), "panel.db"))
+	s := NewServer(nil)
+	defer s.cancel()
+	if err := s.settingService.SetCertFile(filepath.Join(t.TempDir(), "missing.pem")); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.StartPanelOnly(); err == nil || s.listener != nil {
+		t.Fatal("invalid certificate must prevent the panel from listening")
+	}
 }

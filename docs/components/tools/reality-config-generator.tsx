@@ -22,8 +22,8 @@ const FINGERPRINTS = ['chrome', 'firefox', 'safari', 'ios', 'android', 'edge', '
 export function RealityConfigGenerator() {
   const [address, setAddress] = useState('your-server.com');
   const [port, setPort] = useState('443');
-  const [dest, setDest] = useState('www.microsoft.com:443');
-  const [sni, setSni] = useState('www.microsoft.com');
+  const [dest, setDest] = useState('dl.google.com:443');
+  const [sni, setSni] = useState('dl.google.com');
   const [fingerprint, setFingerprint] = useState<string>('chrome');
   const [uuid, setUuid] = useState('');
   const [shortId, setShortId] = useState('');
@@ -91,7 +91,7 @@ export function RealityConfigGenerator() {
           label="Dest (camouflage target)"
           value={dest}
           onChange={setDest}
-          hint="A real TLS 1.3 site, e.g. www.microsoft.com:443"
+          hint="A real TLS 1.3 site, e.g. dl.google.com:443"
         />
         <TextField label="SNI / Server name" value={sni} onChange={setSni} />
         <SelectField

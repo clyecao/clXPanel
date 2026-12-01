@@ -2,18 +2,19 @@
 
 import { useState } from 'react';
 import {
-  buildScriptCommand,
+  buildCheckoutCommand,
   buildDockerRun,
   buildDockerCompose,
   type InstallMethod,
   type InstallOptions,
 } from '@/lib/xray/install';
+import { productRepo } from '@/lib/shared';
 import { ToolFrame } from './tool-frame';
 import { TextField, SelectField, CheckboxField } from './shared/fields';
 import { OutputBlock } from './shared/output-block';
 
 export function InstallCommandBuilder() {
-  const [method, setMethod] = useState<InstallMethod>('script');
+  const [method, setMethod] = useState<InstallMethod>('compose');
   const [version, setVersion] = useState('');
   const [enableFail2ban, setEnableFail2ban] = useState(true);
   const [panelPort, setPanelPort] = useState('');
@@ -37,14 +38,14 @@ export function InstallCommandBuilder() {
           label="Method"
           value={method}
           onChange={(v) => setMethod(v as InstallMethod)}
-          options={['script', 'docker']}
+          options={['compose', 'docker']}
         />
         <TextField
-          label="Version"
+          label="Branch or tag"
           value={version}
           onChange={setVersion}
-          placeholder="latest"
-          hint="blank = latest stable · a tag like v3.4.0 · or dev-latest for the rolling dev build"
+          placeholder={productRepo.branch}
+          hint={`Leave blank to check out ${productRepo.branch}. Use a GitHub account with repository access.`}
         />
         {method === 'docker' ? (
           <>
@@ -73,8 +74,12 @@ export function InstallCommandBuilder() {
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4">
-        {method === 'script' ? (
-          <OutputBlock label="Run on your server" value={buildScriptCommand(options)} />
+        <OutputBlock label="Check out the source" value={buildCheckoutCommand(options)} />
+        {method === 'compose' ? (
+          <OutputBlock
+            label="Run from the reviewed checkout"
+            value="docker compose up -d --build"
+          />
         ) : (
           <>
             <OutputBlock label="docker run" value={buildDockerRun(options)} />

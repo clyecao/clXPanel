@@ -40,13 +40,6 @@ ProtectSystem=full
 # read-only, everything else stays writable. So this list matters for stores
 # under those trees -- the default main folder under /usr/local is one.
 #
-# The in-panel updater is expected to leave this sandbox: it runs update.sh
-# through a transient systemd-run unit, which does not inherit these settings.
-# Its plain-child fallback (taken when systemd-run is unavailable) cannot work
-# here -- update.sh stages the release archive beside the main folder, replaces
-# /usr/bin/x-ui and calls the package manager -- so it stops with one clear
-# message instead of failing halfway, and the sandbox deliberately does not
-# grant /usr or /etc to accommodate it.
 # ReadWritePaths= requires systemd >= 231; ReadWriteDirectories= is the deprecated
 # alias for older systemd, needed so ProtectSystem=full keeps /etc/x-ui writable.
 ReadWritePaths=-/etc/x-ui -/usr/local/x-ui -/var/log/x-ui

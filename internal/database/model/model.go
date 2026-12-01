@@ -49,6 +49,14 @@ type User struct {
 	LoginEpoch int64  `json:"-" gorm:"default:0"`
 }
 
+// LoginSession binds a signed browser cookie to a revocable login with an absolute expiry.
+type LoginSession struct {
+	TokenHash  string `gorm:"primaryKey"`
+	UserID     int    `gorm:"not null"`
+	LoginEpoch int64  `gorm:"not null"`
+	ExpiresAt  int64  `gorm:"index;not null"`
+}
+
 // Inbound represents an Xray inbound configuration with traffic statistics and settings.
 type Inbound struct {
 	SnapshotRevision     string               `json:"-" gorm:"->;not null;default:''"`
@@ -427,7 +435,7 @@ func (i *Inbound) GenXrayInboundConfig() *xray.InboundConfig {
 			settings = converted
 		}
 	}
-	streamSettings := i.StreamSettings
+	streamSettings := xray.WithDefaultRealityMinVersion(i.StreamSettings)
 	if stripped, ok := StripInboundXhttpClientFields(streamSettings); ok {
 		streamSettings = stripped
 	}

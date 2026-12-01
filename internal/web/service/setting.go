@@ -2,6 +2,7 @@ package service
 
 import (
 	"crypto/tls"
+	"database/sql"
 	_ "embed"
 	"encoding/json"
 	"errors"
@@ -28,6 +29,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/util/reflect_util"
 	"github.com/mhsanaei/3x-ui/v3/internal/util/totp"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/entity"
+	"github.com/mhsanaei/3x-ui/v3/internal/web/network"
 	"github.com/mhsanaei/3x-ui/v3/internal/xray"
 	"github.com/mhsanaei/3x-ui/v3/internal/xray/dnsconf"
 )
@@ -237,27 +239,26 @@ var defaultValueMap = map[string]string{
 	"devChannelEnable":    "false",
 
 	// LDAP defaults
-	"ldapEnable":             "false",
-	"ldapHost":               "",
-	"ldapPort":               "389",
-	"ldapUseTLS":             "false",
-	"ldapInsecureSkipVerify": "false",
-	"ldapBindDN":             "",
-	"ldapPassword":           "",
-	"ldapBaseDN":             "",
-	"ldapUserFilter":         "(objectClass=person)",
-	"ldapUserAttr":           "mail",
-	"ldapVlessField":         "vless_enabled",
-	"ldapSyncCron":           "@every 1m",
-	"ldapFlagField":          "",
-	"ldapTruthyValues":       "true,1,yes,on",
-	"ldapInvertFlag":         "false",
-	"ldapInboundTags":        "",
-	"ldapAutoCreate":         "false",
-	"ldapAutoDelete":         "false",
-	"ldapDefaultTotalGB":     "0",
-	"ldapDefaultExpiryDays":  "0",
-	"ldapDefaultLimitIP":     "0",
+	"ldapEnable":            "false",
+	"ldapHost":              "",
+	"ldapPort":              "389",
+	"ldapUseTLS":            "false",
+	"ldapBindDN":            "",
+	"ldapPassword":          "",
+	"ldapBaseDN":            "",
+	"ldapUserFilter":        "(objectClass=person)",
+	"ldapUserAttr":          "mail",
+	"ldapVlessField":        "vless_enabled",
+	"ldapSyncCron":          "@every 1m",
+	"ldapFlagField":         "",
+	"ldapTruthyValues":      "true,1,yes,on",
+	"ldapInvertFlag":        "false",
+	"ldapInboundTags":       "",
+	"ldapAutoCreate":        "false",
+	"ldapAutoDelete":        "false",
+	"ldapDefaultTotalGB":    "0",
+	"ldapDefaultExpiryDays": "0",
+	"ldapDefaultLimitIP":    "0",
 
 	// Event bus — per-subscriber event filtering (empty = all disabled)
 	"tgEnabledEvents":   "login.attempt,cpu.high",
@@ -450,7 +451,10 @@ func (s *SettingService) ResetSettings() error {
 			{Key: "subJsonPath", Value: "/" + random.NumLower(16) + "/"},
 			{Key: "subClashPath", Value: "/" + random.NumLower(16) + "/"},
 		}
-		return tx.Create(&paths).Error
+		if err := tx.Create(&paths).Error; err != nil {
+			return err
+		}
+		return invalidatePanelSessions(tx)
 	})
 }
 
@@ -739,6 +743,21 @@ func (s *SettingService) SetTwoFactorToken(value string) error {
 	return s.setString("twoFactorToken", value)
 }
 
+func invalidatePanelSessions(tx *gorm.DB) error {
+	return tx.Model(&model.User{}).Where("1 = 1").
+		UpdateColumn("login_epoch", gorm.Expr("login_epoch + 1")).Error
+}
+
+// ResetTwoFactor is the local administrator recovery action.
+func (s *SettingService) ResetTwoFactor() error {
+	return database.GetDB().Transaction(func(tx *gorm.DB) error {
+		if err := tx.Where("key IN ?", []string{"twoFactorEnable", "twoFactorToken"}).Delete(&model.Setting{}).Error; err != nil {
+			return err
+		}
+		return invalidatePanelSessions(tx)
+	}, &sql.TxOptions{Isolation: sql.LevelSerializable})
+}
+
 func (s *SettingService) VerifyTwoFactorCode(code string) error {
 	enabled, err := s.GetTwoFactorEnable()
 	if err != nil {
@@ -785,16 +804,24 @@ func (s *SettingService) GetCertFile() (string, error) {
 	return s.getString("webCertFile")
 }
 
-// DirectHTTPSConfigured reports whether the next panel start serves TLS itself:
-// the stored certificate and key must both be set and load as a pair.
-func (s *SettingService) DirectHTTPSConfigured() bool {
-	certFile, certErr := s.GetCertFile()
-	keyFile, keyErr := s.GetKeyFile()
-	if certErr != nil || keyErr != nil || certFile == "" || keyFile == "" {
-		return false
+func (s *SettingService) PanelTLSConfig() (*tls.Config, error) {
+	return s.listenerTLSConfig("webCertFile", "webKeyFile")
+}
+
+func (s *SettingService) SubscriptionTLSConfig() (*tls.Config, error) {
+	return s.listenerTLSConfig("subCertFile", "subKeyFile")
+}
+
+func (s *SettingService) listenerTLSConfig(certSetting, keySetting string) (*tls.Config, error) {
+	certFile, err := s.getString(certSetting)
+	if err != nil {
+		return nil, err
 	}
-	_, err := tls.LoadX509KeyPair(certFile, keyFile)
-	return err == nil
+	keyFile, err := s.getString(keySetting)
+	if err != nil {
+		return nil, err
+	}
+	return network.ServerTLSConfig(certFile, keyFile)
 }
 
 func (s *SettingService) SetKeyFile(webKeyFile string) error {
@@ -830,7 +857,12 @@ func (s *SettingService) GetPublicIpv6Override() (string, error) {
 }
 
 func (s *SettingService) GetSessionMaxAge() (int, error) {
-	return s.getInt("sessionMaxAge")
+	minutes, err := s.getInt("sessionMaxAge")
+	if err == nil && (minutes < 1 || minutes > 525600) {
+		logger.Warningf("Session duration %d is outside the supported range, using %s minutes", minutes, defaultValueMap["sessionMaxAge"])
+		return strconv.Atoi(defaultValueMap["sessionMaxAge"])
+	}
+	return minutes, err
 }
 
 // GetIpLimitAllowlist returns the operator's trusted addresses and networks,
@@ -1486,10 +1518,6 @@ func (s *SettingService) GetLdapUseTLS() (bool, error) {
 	return s.getBool("ldapUseTLS")
 }
 
-func (s *SettingService) GetLdapInsecureSkipVerify() (bool, error) {
-	return s.getBool("ldapInsecureSkipVerify")
-}
-
 func (s *SettingService) GetLdapBindDN() (string, error) {
 	return s.getString("ldapBindDN")
 }
@@ -1776,6 +1804,10 @@ type SecretClears struct {
 }
 
 func (s *SettingService) UpdateAllSetting(allSetting *entity.AllSetting, clears SecretClears) error {
+	return s.UpdateAllSettingWithCode(allSetting, clears, "")
+}
+
+func (s *SettingService) UpdateAllSettingWithCode(allSetting *entity.AllSetting, clears SecretClears, twoFactorCode string) error {
 	preserveTrafficSelection := allSetting.NetworkTrafficMode == ""
 	if seconds := allSetting.TrafficInformInterval; seconds != 0 && !validExternalTrafficInformInterval(seconds) {
 		return errors.New("external traffic inform interval must be between 5 and 3600 seconds")
@@ -1801,12 +1833,6 @@ func (s *SettingService) UpdateAllSetting(allSetting *entity.AllSetting, clears 
 	}
 	if err := s.preserveRedactedSecrets(allSetting, clears); err != nil {
 		return err
-	}
-	if allSetting.TwoFactorEnable {
-		if !totp.ValidSecret(allSetting.TwoFactorToken) {
-			return errors.New("two-factor secret must be a non-empty base32 key")
-		}
-		allSetting.TwoFactorToken = totp.NormalizeSecret(allSetting.TwoFactorToken)
 	}
 	if err := validateWechatSettings(allSetting); err != nil {
 		return err
@@ -1855,6 +1881,36 @@ func (s *SettingService) UpdateAllSetting(allSetting *entity.AllSetting, clears 
 				currentTraffic.iface = st.Value
 			}
 		}
+		var oldEnabled bool
+		if row := byKey["twoFactorEnable"]; row != nil {
+			oldEnabled, err = strconv.ParseBool(row.Value)
+			if err != nil {
+				return err
+			}
+		}
+		var oldToken string
+		if row := byKey["twoFactorToken"]; row != nil {
+			oldToken = row.Value
+		}
+		if allSetting.TwoFactorEnable {
+			if strings.TrimSpace(allSetting.TwoFactorToken) == "" {
+				allSetting.TwoFactorToken = oldToken
+			}
+			if !totp.ValidSecret(allSetting.TwoFactorToken) {
+				return errors.New("two-factor secret must be a non-empty base32 key")
+			}
+			allSetting.TwoFactorToken = totp.NormalizeSecret(allSetting.TwoFactorToken)
+		} else {
+			allSetting.TwoFactorToken = ""
+		}
+		if oldEnabled != allSetting.TwoFactorEnable || (oldEnabled && oldToken != allSetting.TwoFactorToken) {
+			if oldEnabled && !totp.VerifyWithSkew(oldToken, strings.TrimSpace(twoFactorCode), time.Now()) {
+				return common.NewError("invalid two factor code")
+			}
+			if err := invalidatePanelSessions(tx); err != nil {
+				return err
+			}
+		}
 		if err := validateNetworkTrafficInterfaceChange(allSetting, currentTraffic); err != nil {
 			return err
 		}
@@ -1890,7 +1946,7 @@ func (s *SettingService) UpdateAllSetting(allSetting *entity.AllSetting, clears 
 			}
 		}
 		return nil
-	})
+	}, &sql.TxOptions{Isolation: sql.LevelSerializable})
 }
 
 func validateSubUserAgentRegexes(allSetting *entity.AllSetting) error {
@@ -1949,13 +2005,6 @@ func (s *SettingService) preserveRedactedSecrets(allSetting *entity.AllSetting, 
 			return err
 		}
 		allSetting.LdapPassword = value
-	}
-	if allSetting.TwoFactorEnable && strings.TrimSpace(allSetting.TwoFactorToken) == "" {
-		value, err := s.GetTwoFactorToken()
-		if err != nil {
-			return err
-		}
-		allSetting.TwoFactorToken = value
 	}
 	if !clears.SmtpPassword && strings.TrimSpace(allSetting.SmtpPassword) == "" {
 		value, err := s.GetSmtpPassword()
@@ -2063,7 +2112,7 @@ func validateSubJsonDnsSetting(allSetting *entity.AllSetting) error {
 
 func (s *SettingService) UpdateSecret(key string, value string) error {
 	switch key {
-	case "tgBotToken", "ldapPassword", "twoFactorToken":
+	case "tgBotToken", "ldapPassword":
 		return s.saveSetting(key, strings.TrimSpace(value))
 	default:
 		return common.NewError("secret key is not replaceable:", key)

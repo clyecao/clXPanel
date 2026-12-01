@@ -28,6 +28,10 @@ in the server block:
 certbot certonly --nginx -d panel.example.com
 ```
 
+In the HTTPS location that proxies to the HTTP backend, set
+`proxy_cookie_flags 3x-ui secure httponly samesite=lax;` so the browser sends
+the panel session cookie over HTTPS only.
+
 Reload Nginx after installing the certificate, and set up automatic renewal
 (`certbot renew` runs on a timer by default).
 

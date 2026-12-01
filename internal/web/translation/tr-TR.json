@@ -121,8 +121,6 @@
     "routing": "Yönlendirme",
     "outbounds": "Giden Bağlantılar",
     "apiDocs": "API Belgeleri",
-    "donate": "Bağış Yap",
-    "sponsors": "Sponsorlar",
     "hosts": "Host'lar",
     "docs": "Belgeler",
     "openMenu": "Menüyü aç",
@@ -172,7 +170,6 @@
       "devChannelWarning": "Geliştirme yapıları main üzerindeki her commit'i izler ve kararlı sürüm değildir — otomatik geri alma yoktur.",
       "currentCommit": "Geçerli commit",
       "latestCommit": "Son commit",
-      "updateChannelChanged": "Güncelleme kanalı değiştirildi",
       "xrayStatusUnknown": "Bilinmiyor",
       "xrayStatusRunning": "Çalışıyor",
       "xrayStatusStop": "Durduruldu",
@@ -229,7 +226,7 @@
       "xraySwitchVersionPopover": "Xray başarıyla güncellendi",
       "panelUpdateDialog": "Gerçekten paneli güncellemek istiyor musunuz?",
       "panelUpdateDialogDesc": "Bu işlem 3X-UI'yi #version# sürümüne güncelleyecek ve panel servisini yeniden başlatacaktır.",
-      "panelUpdateStartedPopover": "Panel güncellemesi başlatıldı",
+      "manualPanelUpdate": "Paneli güncellemek için bu çatalın gözden geçirilmiş bir sürümünü dağıtın.",
       "panelUpdateFailedTitle": "Panel güncellemesi başarısız oldu",
       "panelUpdateFailedDesc": "Güncelleme başarıyla tamamlanamadı. Sunucu günlüklerini kontrol edin veya komut satırından 'x-ui update' çalıştırın.",
       "panelUpdateUnknownTitle": "Güncellemenin tamamlandığı doğrulanamadı",
@@ -645,7 +642,7 @@
         "maxTimeDiff": "Maks. Zaman Farkı (ms)",
         "minClientVer": "Min. Kullanıcı Sürümü",
         "maxClientVer": "Maks. Kullanıcı Sürümü",
-        "minClientVerHint": "Xray-core v26.9.8+ sürümünde boş bırakmak alt sınır yok demektir: Mihomo ve sing-box gibi üçüncü taraf çekirdekler dahil her istemci sürümü kabul edilir. v26.7.11 ile v26.9.7 arasındaki çekirdekler ise boşken yerleşik 26.3.27 alt sınırını uygular; bu istemcileri kabul etmek için orada 1.0.0 girin. Daha eski sürüm bildiren istemcileri reddetmek için bir sürüm girin.",
+        "minClientVerHint": "Boş bırakılırsa panel, belirlenen üst sınır daha düşük olmadığı sürece 1.8.2 kullanır. Üst sınıra kadar tüm sürümlere izin vermek için 0.0.0 girin.",
         "maxClientVerHint": "Boş, üst sınır yok demektir. Ayarlanırsa Min. İstemci Sürümü'nden düşük olmamalıdır; aksi halde tüm istemciler reddedilir.",
         "clientVerInvalid": "İstemci sürümü noktayla ayrılmış en fazla üç sayıdan oluşmalıdır, her biri 0-255 (örn. 26.3.27)",
         "maxClientVerBelowMin": "Maks. istemci sürümü, en düşük istemci sürümünün altında olamaz",
@@ -1537,9 +1534,7 @@
         "enable": "LDAP senkronizasyonunu etkinleştir",
         "host": "LDAP sunucusu",
         "port": "LDAP bağlantı noktası",
-        "useTls": "TLS kullan (LDAPS)",
-        "skipTlsVerify": "TLS sertifika doğrulamasını atla",
-        "skipTlsVerifyDesc": "Güvenli değil — sunucu sertifika doğrulamasını devre dışı bırakır. Yalnızca dahili/güvenilmeyen CA'larla kullanın.",
+        "useTls": "TLS",
         "bindDn": "DN'yi yazın",
         "passwordConfigured": "Yapılandırıldı; mevcut parolayı korumak için boş bırakın.",
         "passwordUnconfigured": "Yapılandırılmadı.",
@@ -2690,15 +2685,6 @@
         "badVlessRoute": "0 ile 65535 arasında tek bir sayı girin"
       },
       "dragToReorder": "{name} öğesini yeniden sıralamak için sürükleyin"
-    },
-    "sponsors": {
-      "title": "Sponsorlar",
-      "intro": "3X-UI geliştirmesini destekleyen şirketler. Sponsor bağlantıları yeni sekmede açılır.",
-      "become": "Sponsor ol",
-      "tag": "Sponsor",
-      "visit": "Ziyaret et",
-      "yourBrand": "Markanız burada",
-      "yourBrandText": "Şirketinizi her gün 3X-UI açan binlerce sunucu yöneticisinin önüne çıkarın."
     }
   },
   "tgbot": {

@@ -1,40 +1,81 @@
 package session
 
 import (
-	"encoding/gob"
+	"crypto/rand"
+	"errors"
 	"net/http"
 	"time"
+
+	"github.com/gin-contrib/sessions"
+	"github.com/gin-gonic/gin"
+	gsessions "github.com/gorilla/sessions"
+	"gorm.io/gorm"
 
 	"github.com/mhsanaei/3x-ui/v3/internal/database"
 	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
 	"github.com/mhsanaei/3x-ui/v3/internal/logger"
-
-	"github.com/gin-contrib/sessions"
-	"github.com/gin-gonic/gin"
+	"github.com/mhsanaei/3x-ui/v3/internal/util/crypto"
 )
 
 const (
-	loginUserKey      = "LOGIN_USER"
-	loginEpochKey     = "LOGIN_EPOCH"
+	loginSessionKey   = "LOGIN_SESSION"
+	loginMaxAgeKey    = "login_max_age"
+	browserUserKey    = "browser_login_user"
 	apiAuthUserKey    = "api_auth_user"
 	sessionCookieName = "3x-ui"
 )
 
-func init() {
-	gob.Register(model.User{})
+type cookieStore struct {
+	*gsessions.CookieStore
+}
+
+func (s cookieStore) Options(options sessions.Options) {
+	s.CookieStore.Options = options.ToGorillaOptions()
+	s.MaxAge(options.MaxAge)
+}
+
+func Middleware(secret []byte, options sessions.Options) gin.HandlerFunc {
+	store := cookieStore{gsessions.NewCookieStore(secret)}
+	store.Options(options)
+	handle := sessions.Sessions(sessionCookieName, store)
+	return func(c *gin.Context) {
+		c.Set(loginMaxAgeKey, options.MaxAge)
+		handle(c)
+	}
 }
 
 func SetLoginUser(c *gin.Context, user *model.User) error {
 	if user == nil {
 		return nil
 	}
+	maxAge := c.GetInt(loginMaxAgeKey)
+	db := database.GetDB()
+	if maxAge <= 0 || db == nil {
+		return errors.New("login session store unavailable")
+	}
+
 	s := sessions.Default(c)
-	// Anyone can mint the anonymous session this request carried and plant it in a browser,
-	// so nothing in it, the CSRF token above all, outlives the privilege change.
+	oldToken, _ := s.Get(loginSessionKey).(string)
+	token := rand.Text()
+	now := time.Now().Unix()
+	login := model.LoginSession{TokenHash: crypto.HashTokenSHA256(token), UserID: user.Id, LoginEpoch: user.LoginEpoch, ExpiresAt: now + int64(maxAge)}
+	err := db.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Where("expires_at <= ? OR token_hash = ?", now, crypto.HashTokenSHA256(oldToken)).Delete(&model.LoginSession{}).Error; err != nil {
+			return err
+		}
+		return tx.Create(&login).Error
+	})
+	if err != nil {
+		return err
+	}
+	// Discard anonymous state, including the pre-login CSRF token.
 	s.Clear()
-	s.Set(loginUserKey, user.Id)
-	s.Set(loginEpochKey, user.LoginEpoch)
-	return s.Save()
+	s.Set(loginSessionKey, token)
+	if err := s.Save(); err != nil {
+		return errors.Join(err, db.Delete(&login).Error)
+	}
+	c.Set(browserUserKey, user)
+	return nil
 }
 
 func SetAPIAuthUser(c *gin.Context, user *model.User) {
@@ -50,120 +91,62 @@ func GetLoginUser(c *gin.Context) *model.User {
 			return u
 		}
 	}
-	s := sessions.Default(c)
-	obj := s.Get(loginUserKey)
-	if obj == nil {
-		return nil
+	if value, exists := c.Get(browserUserKey); exists {
+		user, _ := value.(*model.User)
+		return user
 	}
-	userID, ok := sessionUserID(obj)
-	if !ok {
-		s.Delete(loginUserKey)
-		s.Delete(loginEpochKey)
-		if err := s.Save(); err != nil {
-			logger.Warning("session: failed to drop stale user payload:", err)
-		}
-		return nil
-	}
-	if legacyUserID, ok := legacySessionUserID(obj); ok {
-		s.Set(loginUserKey, legacyUserID)
-		if err := s.Save(); err != nil {
-			logger.Warning("session: failed to migrate legacy user payload:", err)
-		}
-	}
-	user, err := getUserByID(userID)
-	if err != nil {
-		logger.Warning("session: failed to load user:", err)
-		s.Delete(loginUserKey)
-		s.Delete(loginEpochKey)
-		if saveErr := s.Save(); saveErr != nil {
-			logger.Warning("session: failed to drop missing user:", saveErr)
-		}
-		return nil
-	}
-	if !sessionEpochMatches(s.Get(loginEpochKey), user.LoginEpoch) {
-		s.Delete(loginUserKey)
-		s.Delete(loginEpochKey)
-		if saveErr := s.Save(); saveErr != nil {
-			logger.Warning("session: failed to drop stale epoch:", saveErr)
-		}
-		return nil
-	}
+	user := lookupLogin(sessionHash(c))
+	c.Set(browserUserKey, user)
 	return user
 }
 
-func sessionEpochMatches(cookieVal any, userEpoch int64) bool {
-	var got int64
-	switch v := cookieVal.(type) {
-	case nil:
-	case int64:
-		got = v
-	case int:
-		got = int64(v)
-	case int32:
-		got = int64(v)
-	case float64:
-		got = int64(v)
-	default:
-		return false
+func sessionHash(c *gin.Context) string {
+	token, _ := sessions.Default(c).Get(loginSessionKey).(string)
+	if token == "" {
+		return ""
 	}
-	return got == userEpoch
+	return crypto.HashTokenSHA256(token)
+}
+
+// LoginValidator rechecks a browser login after the upgrade request has returned.
+func LoginValidator(c *gin.Context) func() bool {
+	hash := sessionHash(c)
+	return func() bool { return lookupLogin(hash) != nil }
+}
+
+func lookupLogin(hash string) *model.User {
+	db := database.GetDB()
+	if hash == "" || db == nil {
+		return nil
+	}
+	var user model.User
+	err := db.Model(&model.User{}).Joins("JOIN login_sessions ON login_sessions.user_id = users.id AND login_sessions.login_epoch = users.login_epoch").
+		Where("login_sessions.token_hash = ? AND login_sessions.expires_at > ?", hash, time.Now().Unix()).Take(&user).Error
+	if err != nil {
+		if !errors.Is(err, gorm.ErrRecordNotFound) {
+			logger.Warning("session: login lookup failed:", err)
+		}
+		return nil
+	}
+	return &user
 }
 
 func IsLogin(c *gin.Context) bool {
 	return GetLoginUser(c) != nil
 }
 
-func sessionUserID(obj any) (int, bool) {
-	switch v := obj.(type) {
-	case int:
-		return v, v > 0
-	case int64:
-		return int(v), v > 0
-	case int32:
-		return int(v), v > 0
-	case float64:
-		id := int(v)
-		return id, v == float64(id) && id > 0
-	case model.User:
-		return v.Id, v.Id > 0
-	case *model.User:
-		if v == nil {
-			return 0, false
-		}
-		return v.Id, v.Id > 0
-	default:
-		return 0, false
-	}
-}
-
-func legacySessionUserID(obj any) (int, bool) {
-	switch v := obj.(type) {
-	case model.User:
-		return v.Id, v.Id > 0
-	case *model.User:
-		if v == nil {
-			return 0, false
-		}
-		return v.Id, v.Id > 0
-	default:
-		return 0, false
-	}
-}
-
-func getUserByID(id int) (*model.User, error) {
-	db := database.GetDB()
-	if db == nil {
-		return nil, http.ErrServerClosed
-	}
-	user := &model.User{}
-	if err := db.Model(model.User{}).Where("id = ?", id).First(user).Error; err != nil {
-		return nil, err
-	}
-	return user, nil
-}
-
 func ClearSession(c *gin.Context) error {
 	s := sessions.Default(c)
+	if token, _ := s.Get(loginSessionKey).(string); token != "" {
+		db := database.GetDB()
+		if db == nil {
+			return errors.New("login session store unavailable")
+		}
+		if err := db.Where("token_hash = ?", crypto.HashTokenSHA256(token)).Delete(&model.LoginSession{}).Error; err != nil {
+			return err
+		}
+	}
+	c.Set(browserUserKey, nil)
 	s.Clear()
 	cookiePath := c.GetString("base_path")
 	if cookiePath == "" {

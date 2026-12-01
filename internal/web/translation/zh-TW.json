@@ -121,8 +121,6 @@
     "routing": "路由",
     "outbounds": "出站",
     "apiDocs": "API 文件",
-    "donate": "捐贈",
-    "sponsors": "贊助商",
     "hosts": "主機",
     "docs": "文件",
     "openMenu": "開啟選單",
@@ -172,7 +170,6 @@
       "devChannelWarning": "開發版會追蹤 main 的每次提交，並非穩定版本，且無法自動降級。",
       "currentCommit": "目前提交",
       "latestCommit": "最新提交",
-      "updateChannelChanged": "更新通道已切換",
       "xrayStatusUnknown": "未知",
       "xrayStatusRunning": "運行中",
       "xrayStatusStop": "停止",
@@ -229,7 +226,7 @@
       "xraySwitchVersionPopover": "Xray 更新成功",
       "panelUpdateDialog": "您確定要更新面板嗎？",
       "panelUpdateDialogDesc": "這將把 3X-UI 更新到 #version# 並重新啟動面板服務。",
-      "panelUpdateStartedPopover": "面板更新已開始",
+      "manualPanelUpdate": "請部署此分支經過審核的建置來更新面板。",
       "panelUpdateFailedTitle": "面板更新失敗",
       "panelUpdateFailedDesc": "更新未成功完成。請檢查伺服器日誌，或在命令列執行「x-ui update」。",
       "panelUpdateUnknownTitle": "無法確認更新是否已完成",
@@ -645,7 +642,7 @@
         "maxTimeDiff": "最大時間差 (ms)",
         "minClientVer": "最小客戶端版本",
         "maxClientVer": "最大客戶端版本",
-        "minClientVerHint": "在 Xray-core v26.9.8 及以上版本中，留空表示不設下限：接受任何客戶端版本，包括 Mihomo、sing-box 等第三方核心。v26.7.11 至 v26.9.7 的核心在留空時會改用內建最低值 26.3.27；在這些核心上填 1.0.0 即可放行這類客戶端。填寫版本可拒絕自報版本較低的客戶端。",
+        "minClientVerHint": "留空時，面板預設使用 1.8.2。若已設定更低的最高版本，則保留原範圍。填入 0.0.0 可允許最高版本以內的所有版本。",
         "maxClientVerHint": "留空表示無上限。若填寫，不得低於最小客戶端版本，否則所有客戶端都會被拒絕。",
         "clientVerInvalid": "客戶端版本須為最多三段以點分隔的數字，每段 0-255（例如 26.3.27）",
         "maxClientVerBelowMin": "最大客戶端版本不得低於最小客戶端版本",
@@ -1537,9 +1534,7 @@
         "enable": "啟用 LDAP 同步",
         "host": "LDAP host",
         "port": "LDAP 連接埠",
-        "useTls": "使用 TLS (LDAPS)",
-        "skipTlsVerify": "略過 TLS 憑證驗證",
-        "skipTlsVerifyDesc": "不安全 — 停用伺服器憑證驗證。僅用於內部/不受信任的 CA。",
+        "useTls": "TLS",
         "bindDn": "Bind DN",
         "passwordConfigured": "已設定;留空以保留目前密碼。",
         "passwordUnconfigured": "未設定。",
@@ -2690,15 +2685,6 @@
         "badVlessRoute": "請輸入 0 到 65535 之間的單一數字"
       },
       "dragToReorder": "拖曳以重新排列 {name}"
-    },
-    "sponsors": {
-      "title": "贊助商",
-      "intro": "支持 3X-UI 開發的公司。贊助連結將在新分頁中開啟。",
-      "become": "成為贊助商",
-      "tag": "贊助",
-      "visit": "造訪",
-      "yourBrand": "您的品牌展示位",
-      "yourBrandText": "讓每天打開 3X-UI 的數千名伺服器管理員看到您的公司。"
     }
   },
   "tgbot": {
