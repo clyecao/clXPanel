@@ -2,10 +2,10 @@
 
 ### Install clXPanel on Linux with `install.sh`
 
-On a Linux server with Bash and curl, run this command from an empty directory:
+To install the latest stable release on Linux, run this command from an empty directory with Bash and curl installed.
 
 ```bash
-curl -fsSLo install.sh https://github.com/clyecao/clXPanel/releases/download/v0.1.0/install.sh && bash ./install.sh
+curl -fsSLo install.sh https://github.com/clyecao/clXPanel/releases/latest/download/install.sh && bash ./install.sh
 ```
 
 The installer downloads the package for your CPU, verifies its SHA-256 and requests sudo to install the service. On a fresh install, read the panel URL and credentials with `sudo cat /etc/x-ui/install-result.env`. Check the service with `sudo x-ui status`.
