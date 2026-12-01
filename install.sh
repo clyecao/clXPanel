@@ -54,16 +54,19 @@ verify_fork_archive() {
     fi
 }
 
-# Authenticated downloads run as the invoking user, before sudo. The privileged
+# Public downloads run as the invoking user, before sudo. The privileged
 # installer checks its private copy against the release pins before extraction.
 download_fork_release() (
     set -e
-    command -v gh >/dev/null || { echo 'Install GitHub CLI and run gh auth login first.' >&2; exit 1; }
+    command -v curl >/dev/null || { echo 'Install curl first.' >&2; exit 1; }
     local download_dir
     download_dir=$(mktemp -d)
     trap 'rm -rf -- "$download_dir"' EXIT
-    gh release download "$fork_tag" --repo "$fork_repo" --dir "$download_dir" \
-        --pattern "$archive_name" --pattern "$archive_name.sha256"
+    local release_url="https://github.com/$fork_repo/releases/download/$fork_tag" file
+    for file in "$archive_name" "$archive_name.sha256"; do
+        curl -q -fsSL --proto '=https' --retry 3 --connect-timeout 15 \
+            -o "$download_dir/$file" "$release_url/$file"
+    done
     verify_fork_archive "$download_dir/$archive_name" "$download_dir/$archive_name.sha256" "$platform"
     local elevate=()
     if (( EUID != 0 )); then elevate=(sudo); fi

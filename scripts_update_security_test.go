@@ -115,17 +115,17 @@ func TestForkInstallVerifiesDownloadBeforeElevation(t *testing.T) {
 	// GitHub returns an archive with a matching sidecar, but neither matches
 	// the digest shipped in the installer. Neither sudo nor root re-entry may run.
 	shims := map[string]string{
-		"gh": `#!/bin/sh
+		"curl": `#!/bin/sh
 set -eu
-test "$1 $2" = "release download"
-test "$3" = "v0.1.0"
-test "$4 $5" = "--repo clyecao/clXPanel"
-test "$6" = "--dir"
-test "$8" = "--pattern"
-test "$9" = "clXPanel-linux-amd64.tar.gz"
-cd "$7"
-printf 'substituted' > "$9"
-sha256sum "$9" > "$9.sha256"
+while [ "$1" != "-o" ]; do shift; done
+dest=$2
+name=${dest##*/}
+test "$3" = "https://github.com/clyecao/clXPanel/releases/download/v0.1.0/$name"
+case "$name" in
+    clXPanel-linux-amd64.tar.gz) printf 'substituted' > "$dest" ;;
+    clXPanel-linux-amd64.tar.gz.sha256) sha256sum "${dest%.sha256}" > "$dest" ;;
+    *) exit 1 ;;
+esac
 `,
 		"uname": "#!/bin/sh\necho x86_64\n",
 		"bash":  "#!/bin/sh\necho unexpected-elevation >&2\nexit 1\n",

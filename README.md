@@ -2,15 +2,13 @@
 
 ### Install clXPanel on Linux with `install.sh`
 
-Use Bash and GitHub CLI (`gh`) on the server. Sign in with an account that can read this private repository, then download the installer from the release into an empty directory.
+On a Linux server with Bash and curl, run this command from an empty directory:
 
 ```bash
-gh auth login
-gh release download v0.1.0 --repo clyecao/clXPanel --pattern install.sh &&
-  bash ./install.sh
+curl -fsSLo install.sh https://github.com/clyecao/clXPanel/releases/download/v0.1.0/install.sh && bash ./install.sh
 ```
 
-Run the script as the signed-in user. It downloads the package for your CPU, verifies its SHA-256 and requests sudo to install the service. On a fresh install, read the panel URL and credentials with `sudo cat /etc/x-ui/install-result.env`. Check the service with `sudo x-ui status`.
+The installer downloads the package for your CPU, verifies its SHA-256 and requests sudo to install the service. On a fresh install, read the panel URL and credentials with `sudo cat /etc/x-ui/install-result.env`. Check the service with `sudo x-ui status`.
 
 ### Install clXPanel with Docker Compose
 
