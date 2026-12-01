@@ -9,17 +9,82 @@ plain='\033[0m'
 xui_folder="${XUI_MAIN_FOLDER:=/usr/local/x-ui}"
 xui_service="${XUI_SERVICE:=/etc/systemd/system}"
 
-# These legacy scripts explicitly deploy an upstream release. The fork is built locally.
-if [[ ! "${1:-}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ || ! "${XUI_UPSTREAM_COMMIT:-}" =~ ^[0-9a-f]{40}$ || ! "${XUI_UPSTREAM_SHA256:-}" =~ ^[0-9a-f]{64}$ ]]; then
-    echo "To deploy this fork, build the reviewed checkout with docker compose up -d --build." >&2
-    echo "Upstream deployment requires a version tag argument, XUI_UPSTREAM_COMMIT and an independently verified XUI_UPSTREAM_SHA256." >&2
-    exit 1
-fi
-readonly upstream_tag="$1" upstream_commit="$XUI_UPSTREAM_COMMIT" upstream_sha256="$XUI_UPSTREAM_SHA256"
+arch() {
+    case "$(uname -m)" in
+        x86_64 | x64 | amd64) echo 'amd64' ;;
+        i*86 | x86) echo '386' ;;
+        armv8* | armv8 | arm64 | aarch64) echo 'arm64' ;;
+        armv7* | armv7 | arm) echo 'armv7' ;;
+        armv6* | armv6) echo 'armv6' ;;
+        armv5* | armv5) echo 'armv5' ;;
+        s390x) echo 's390x' ;;
+        *) echo "Unsupported CPU architecture: $(uname -m)" >&2; return 1 ;;
+    esac
+}
 
-# Older releases use an incompatible layout.
-if [[ "$(printf '%s\n' 2.3.5 "${upstream_tag#v}" | sort -V | head -n1)" != "2.3.5" ]]; then
-    echo "Upstream installation requires v2.3.5 or newer." >&2
+readonly fork_tag='v3.12.0-fork.1'
+readonly fork_repo='clyecao/3x-ui'
+platform=$(arch) || exit 1
+readonly platform
+readonly archive_name="x-ui-linux-${platform}.tar.gz"
+fork_download=
+
+# SHA-256 values of the fork archives published with fork_tag.
+fork_archive_digest() {
+    case "$1" in
+        386) echo 'bfd3a2f525d842ade1ac4951c95b9a0bc401b7778be4c187afabfb6502b5765f' ;;
+        amd64) echo 'da45c35d5d4fce3235e12b8c0718997a4b9b9b0f1dd2b48dc4d2695f2cae13a7' ;;
+        arm64) echo '1f2c8bc535baecf0ba23c139e6914e146386076bd1d228540d589fc71069be4c' ;;
+        armv5) echo '40e47be8782e30cf041ffe8a0cb75bc3c9a4252275944aa72d61fb5e5fc2b454' ;;
+        armv6) echo 'ecceefe758485837fe378cf4b88a50783ee2444713a35835f7f061e95dc91cce' ;;
+        armv7) echo 'e363466b77ca2a17dd51ba619d526b73bbf6005b0cd544f2dc9eecc2cdb20808' ;;
+        s390x) echo '512ae0f0c4fe425c209374edb6402566711c06ccbf6022f3daeadad5d97fda26' ;;
+        *) return 1 ;;
+    esac
+}
+
+verify_fork_archive() {
+    local archive="$1" sidecar="$2" target_arch="$3" pinned published actual
+    pinned=$(fork_archive_digest "$target_arch") || return 1
+    read -r published _ < "$sidecar" || return 1
+    actual=$(sha256sum -- "$archive") || return 1
+    if [[ ${actual%% *} != "$pinned" || $published != "$pinned" ]]; then
+        echo "Checksum mismatch for the $target_arch fork release." >&2
+        return 1
+    fi
+}
+
+# Authenticated downloads run as the invoking user, before sudo. The privileged
+# installer checks its private copy against the release pins before extraction.
+download_fork_release() (
+    set -e
+    command -v gh >/dev/null || { echo 'Install GitHub CLI and run gh auth login first.' >&2; exit 1; }
+    local download_dir
+    download_dir=$(mktemp -d)
+    trap 'rm -rf -- "$download_dir"' EXIT
+    gh release download "$fork_tag" --repo "$fork_repo" --dir "$download_dir" \
+        --pattern "$archive_name" --pattern "$archive_name.sha256"
+    verify_fork_archive "$download_dir/$archive_name" "$download_dir/$archive_name.sha256" "$platform"
+    local elevate=()
+    if (( EUID != 0 )); then elevate=(sudo); fi
+    "${elevate[@]}" bash "${BASH_SOURCE[0]}" --install-release "$download_dir"
+)
+
+if (( $# == 0 )); then
+    download_fork_release
+    exit $?
+elif [[ $# == 2 && $1 == --install-release ]]; then
+    fork_download=$(cd -- "$2" && pwd -P) || exit 1
+elif [[ $# == 1 && $1 =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && ${XUI_UPSTREAM_COMMIT:-} =~ ^[0-9a-f]{40}$ && ${XUI_UPSTREAM_SHA256:-} =~ ^[0-9a-f]{64}$ ]]; then
+    readonly upstream_tag="$1" upstream_commit="$XUI_UPSTREAM_COMMIT" upstream_sha256="$XUI_UPSTREAM_SHA256"
+    if [[ "$(printf '%s\n' 2.3.5 "${upstream_tag#v}" | sort -V | head -n1)" != "2.3.5" ]]; then
+        echo "Upstream installation requires v2.3.5 or newer." >&2
+        exit 1
+    fi
+else
+    echo "Run bash ./install.sh to install $fork_repo $fork_tag." >&2
+    echo "Upstream deployment requires a version tag argument, XUI_UPSTREAM_COMMIT and an independently verified XUI_UPSTREAM_SHA256." >&2
+    [[ $# == 1 && $1 == --help ]] && exit 0
     exit 1
 fi
 
@@ -39,20 +104,7 @@ else
 fi
 echo "The OS release is: $release"
 
-arch() {
-    case "$(uname -m)" in
-        x86_64 | x64 | amd64) echo 'amd64' ;;
-        i*86 | x86) echo '386' ;;
-        armv8* | armv8 | arm64 | aarch64) echo 'arm64' ;;
-        armv7* | armv7 | arm) echo 'armv7' ;;
-        armv6* | armv6) echo 'armv6' ;;
-        armv5* | armv5) echo 'armv5' ;;
-        s390x) echo 's390x' ;;
-        *) echo -e "${green}Unsupported CPU architecture! ${plain}" && rm -f "$(realpath "$0")" && exit 1 ;;
-    esac
-}
-
-echo "Arch: $(arch)"
+echo "Arch: $platform"
 
 # Non-interactive mode: triggered explicitly via XUI_NONINTERACTIVE=1, or
 # implicitly when stdin is not a TTY (e.g. `curl ... | bash`, cloud-init).
@@ -1743,42 +1795,69 @@ require_repo_files() {
     done
 }
 
+cleanup_install() {
+    if [[ -d "$stage/previous" && $install_complete != true ]]; then
+        local recovery
+        recovery=$(mktemp -d -- "${xui_folder}.previous.XXXXXXXX") &&
+            mv -T -- "$stage/previous" "$recovery" || {
+                echo "Previous installation retained at $stage/previous for recovery." >&2
+                return 1
+            }
+        echo "Previous installation retained at $recovery for recovery." >&2
+    fi
+    rm -rf -- "$stage"
+}
+
 install_x-ui() {
-    cd ${xui_folder%/x-ui}/
     local fail2ban_mode=install
     if [[ -x "${xui_folder}/x-ui" ]]; then
         fail2ban_mode=update
     fi
     load_xui_env
 
-    local tag_version="${upstream_tag}" script_ref="${upstream_commit}"
-    local archive="${xui_folder}-linux-$(arch).tar.gz"
-    local url="https://github.com/MHSanaei/3x-ui/releases/download/${tag_version}/x-ui-linux-$(arch).tar.gz"
-    if ! curl -fLR --retry 5 --connect-timeout 15 --speed-limit 1 --speed-time 300 -o "${archive}" "${url}"; then
-        echo "Failed to download upstream release ${tag_version}" >&2
+    local tag_version script_ref archive url
+    stage="${xui_folder}.installing"
+    install_complete=false
+    if ! mkdir -m 700 -- "$stage"; then
+        echo "Could not create $stage. Check for another installer or an interrupted installation." >&2
         exit 1
     fi
-    verify_release_checksum "${url}" "${archive}"
-    # The unit files are only fetched when the release tarball lacks them, so
-    # they are checked at that point instead of here.
-    local required_files=("x-ui.sh")
-    [[ $release == "alpine" ]] && required_files+=("x-ui.rc")
-    require_repo_files "${script_ref}" "${required_files[@]}"
-    local xui_script_temp="/usr/bin/x-ui-temp.$$"
-    rm -f "${xui_script_temp}"
-    curl -fLRo "${xui_script_temp}" "https://raw.githubusercontent.com/MHSanaei/3x-ui/${script_ref}/x-ui.sh"
-    if [[ $? -ne 0 ]]; then
-        rm -f "${xui_script_temp}"
-        echo -e "${red}Failed to download x-ui.sh${plain}"
-        exit 1
+    trap cleanup_install EXIT
+    trap 'exit 1' INT TERM
+    archive="$stage/$archive_name"
+    if [[ -n $fork_download ]]; then
+        tag_version="$fork_tag"
+        cp -- "$fork_download/$archive_name" "$archive" &&
+            verify_fork_archive "$archive" "$fork_download/$archive_name.sha256" "$platform" || exit 1
+    else
+        tag_version="$upstream_tag"
+        script_ref="$upstream_commit"
+        url="https://github.com/MHSanaei/3x-ui/releases/download/$tag_version/$archive_name"
+        curl -fLR --retry 5 --connect-timeout 15 --speed-limit 1 --speed-time 300 -o "$archive" "$url" || exit 1
+        verify_release_checksum "$url" "$archive"
     fi
-    if [[ ! -s "${xui_script_temp}" ]]; then
-        rm -f "${xui_script_temp}"
-        echo -e "${red}Downloaded x-ui.sh is empty${plain}"
-        exit 1
+    tar --no-same-owner -xzf "$archive" -C "$stage" || exit 1
+    local payload="$stage/x-ui"
+    if [[ -z $fork_download ]]; then
+        local required_files=("x-ui.sh")
+        [[ $release == alpine ]] && required_files+=("x-ui.rc")
+        require_repo_files "$script_ref" "${required_files[@]}"
+        local name
+        for name in "${required_files[@]}"; do
+            curl -fLRo "$payload/$name" "https://raw.githubusercontent.com/MHSanaei/3x-ui/$script_ref/$name" || exit 1
+        done
     fi
-
-    # Stop x-ui service and remove old resources
+    local required=(x-ui x-ui.sh "bin/xray-linux-$platform")
+    [[ $release == alpine ]] && required+=(x-ui.rc)
+    if [[ -n $fork_download && $release != alpine ]]; then
+        required+=(x-ui.service.debian x-ui.service.arch x-ui.service.rhel)
+    fi
+    local file
+    for file in "${required[@]}"; do
+        [[ -s "$payload/$file" ]] || { echo "Release is missing $file" >&2; exit 1; }
+    done
+    rm -f -- "$archive"
+    # Switch the installation only after the complete package has been verified and unpacked.
     local custom_bin_backup=""
     if [[ -e ${xui_folder}/ ]]; then
         if [[ $release == "alpine" ]]; then
@@ -1793,69 +1872,23 @@ install_x-ui() {
         pkill -f 'mtg-linux-[^ ]* run ' > /dev/null 2>&1 || true
         pkill -f 'tuic-server.*-c .*bin/tuic/tuic_[0-9]+\.json' > /dev/null 2>&1 || true
 
-        # bin/ is about to be wiped wholesale by the tar extraction below. The
-        # release only ships known assets (xray/mtg binaries, the bundled
-        # geoip*/geosite*.dat sets) -- anything else in bin/ was placed there
-        # by the admin (e.g. a hand-added custom geoip/geosite file referenced
-        # from a routing rule via "ext:<file>:<code>") and would otherwise be
-        # silently deleted on every update, breaking Xray at next start with
-        # "failed to open <file>: no such file or directory" for any routing
-        # rule that references it. Moved aside rather than copied: a rename
-        # on the same filesystem is atomic (no truncated file if disk space
-        # runs out mid-copy, unlike `cp`) and keeps the snapshot under
-        # /usr/local rather than a separate, possibly small/tmpfs $TMPDIR.
-        if [[ -d "${xui_folder}/bin" ]]; then
-            custom_bin_backup="${xui_folder%/x-ui}/x-ui-bin-backup.$$"
-            rm -rf "${custom_bin_backup}"
-            if ! mv "${xui_folder}/bin" "${custom_bin_backup}"; then
-                custom_bin_backup=""
-                echo -e "${yellow}Could not back up bin/ -- custom files there will not be preserved across this update${plain}"
-            fi
-        fi
-        # Sole cleanup path for the backup from here on -- covers both the
-        # two `exit 1`s below (extraction/binary-missing failures) and an
-        # interrupted update (Ctrl-C, signal) before the restore runs.
-        # Cleared once the restore below finishes normally.
-        trap '[[ -n "${custom_bin_backup}" ]] && rm -rf "${custom_bin_backup}"' EXIT INT TERM
-        rm ${xui_folder}/ -rf
+        mv -T -- "$xui_folder" "$stage/previous" || exit 1
+        custom_bin_backup="$stage/previous/bin"
     fi
 
-    # Extract resources and set permissions
-    tar zxvf x-ui-linux-$(arch).tar.gz
-    if [[ $? -ne 0 ]]; then
-        rm x-ui-linux-$(arch).tar.gz -f
-        rm -f "${xui_script_temp}"
-        echo -e "${red}Failed to extract the x-ui release archive -- the previous installation has already been removed, so the panel will not start until this is fixed; try running the installer again${plain}"
+    if ! mv -T -- "$payload" "$xui_folder"; then
+        if [[ -d "$stage/previous" ]]; then mv -T -- "$stage/previous" "$xui_folder"; fi
         exit 1
     fi
-    rm x-ui-linux-$(arch).tar.gz -f
-
-    cd x-ui
-    if [[ $? -ne 0 || ! -s x-ui ]]; then
-        rm -f "${xui_script_temp}"
-        echo -e "${red}Extracted x-ui archive is missing the x-ui binary -- the previous installation has already been removed, so the panel will not start until this is fixed; try running the installer again${plain}"
-        exit 1
-    fi
-    chmod +x x-ui
-    chmod +x x-ui.sh
-
-    # Check the system's architecture and rename the file accordingly.
-    # The panel binary maps GOARCH=arm to "arm32" (internal/xray/process.go),
-    # so the Xray binary must be named xray-linux-arm32; mtg keeps plain "arm".
-    if [[ $(arch) == "armv5" || $(arch) == "armv6" || $(arch) == "armv7" ]]; then
-        mv bin/xray-linux-$(arch) bin/xray-linux-arm32
-        chmod +x bin/xray-linux-arm32
-        if [[ -f bin/mtg-linux-$(arch) ]]; then
-            mv bin/mtg-linux-$(arch) bin/mtg-linux-arm
-            chmod +x bin/mtg-linux-arm
-        fi
-    fi
-    chmod +x x-ui bin/xray-linux-$(arch)
-    if [[ -f bin/mtg-linux-arm ]]; then
-        chmod +x bin/mtg-linux-arm
-    elif [[ -f bin/mtg-linux-$(arch) ]]; then
-        chmod +x bin/mtg-linux-$(arch)
-    fi
+    cd -- "$xui_folder" || exit 1
+    chmod +x x-ui x-ui.sh "bin/xray-linux-$platform" || exit 1
+    if [[ -f "bin/mtg-linux-$platform" ]]; then chmod +x "bin/mtg-linux-$platform" || exit 1; fi
+    case "$platform" in
+        armv5|armv6|armv7)
+            mv "bin/xray-linux-$platform" bin/xray-linux-arm32 || exit 1
+            if [[ -f "bin/mtg-linux-$platform" ]]; then mv "bin/mtg-linux-$platform" bin/mtg-linux-arm || exit 1; fi
+            ;;
+    esac
 
     # Restore anything from the old bin/ that the fresh release doesn't ship
     # (custom geoip/geosite files, or anything else an admin hand-placed
@@ -1869,7 +1902,7 @@ install_x-ui() {
     # admin-placed, and restoring a stale one only resurrects dead state (an
     # orphaned mtg config for a since-deleted inbound) or the wrong
     # directory permissions.
-    if [[ -n "${custom_bin_backup}" ]]; then
+    if [[ -d "${custom_bin_backup}" ]]; then
         local restored_custom_bin=()
         while IFS= read -r -d '' f; do
             local rel="${f#"${custom_bin_backup}"/}"
@@ -1877,31 +1910,26 @@ install_x-ui() {
                 config.json | mtproto | mtproto/* | tuic | tuic/* | tuic-server | tuic-server-*) continue ;;
             esac
             if [[ ! -e "bin/${rel}" ]]; then
-                mkdir -p "bin/$(dirname "${rel}")"
-                cp -a "${f}" "bin/${rel}"
+                mkdir -p "bin/$(dirname "${rel}")" || exit 1
+                cp -a "${f}" "bin/${rel}" || exit 1
                 restored_custom_bin+=("${rel}")
             fi
         done < <(find "${custom_bin_backup}" \( -type f -o -type l \) -print0)
-        rm -rf "${custom_bin_backup}"
-        custom_bin_backup=""
         if [[ ${#restored_custom_bin[@]} -gt 0 ]]; then
             echo -e "${green}Restored custom file(s) in bin/ not shipped by this release: ${restored_custom_bin[*]}${plain}"
         fi
     fi
-    trap - EXIT INT TERM
 
     rm -f bin/tuic-server bin/tuic-server-* > /dev/null 2>&1 || true
     rm -rf bin/tuic > /dev/null 2>&1 || true
 
-    # Update x-ui cli and se set permission
-    mv -f "${xui_script_temp}" /usr/bin/x-ui
-    if [[ $? -ne 0 ]]; then
-        rm -f "${xui_script_temp}"
-        echo -e "${red}Failed to install x-ui.sh${plain}"
+    local xui_script_temp
+    xui_script_temp=$(mktemp /usr/bin/.x-ui.XXXXXXXX) || exit 1
+    if ! install -m 755 x-ui.sh "$xui_script_temp" || ! mv -f "$xui_script_temp" /usr/bin/x-ui; then
+        rm -f -- "$xui_script_temp"
         exit 1
     fi
-    chmod +x /usr/bin/x-ui
-    mkdir -p /var/log/x-ui
+    mkdir -p /var/log/x-ui || exit 1
     config_after_install
     setup_fail2ban "$fail2ban_mode"
 
@@ -1920,28 +1948,13 @@ install_x-ui() {
     fi
 
     if [[ $release == "alpine" ]]; then
-        xui_rc_temp="/etc/init.d/x-ui.tmp.$$"
-        rm -f "${xui_rc_temp}"
-        curl -fLRo "${xui_rc_temp}" "https://raw.githubusercontent.com/MHSanaei/3x-ui/${script_ref}/x-ui.rc"
-        if [[ $? -ne 0 ]]; then
-            rm -f "${xui_rc_temp}"
-            echo -e "${red}Failed to download x-ui.rc${plain}"
+        local xui_rc_temp
+        xui_rc_temp=$(mktemp /etc/init.d/.x-ui.XXXXXXXX) || exit 1
+        if ! install -m 755 x-ui.rc "$xui_rc_temp" || ! mv -f "$xui_rc_temp" /etc/init.d/x-ui; then
+            rm -f -- "$xui_rc_temp"
             exit 1
         fi
-        if [[ ! -s "${xui_rc_temp}" ]]; then
-            rm -f "${xui_rc_temp}"
-            echo -e "${red}Downloaded x-ui.rc is empty${plain}"
-            exit 1
-        fi
-        mv -f "${xui_rc_temp}" /etc/init.d/x-ui
-        if [[ $? -ne 0 ]]; then
-            rm -f "${xui_rc_temp}"
-            echo -e "${red}Failed to install x-ui.rc${plain}"
-            exit 1
-        fi
-        chmod +x /etc/init.d/x-ui
-        rc-update add x-ui
-        rc-service x-ui restart
+        rc-update add x-ui && rc-service x-ui restart || exit 1
     else
         # Install systemd service file
         service_installed=false
@@ -1982,7 +1995,12 @@ install_x-ui() {
             esac
         fi
 
-        # If service file not found in tar.gz, download from GitHub
+        if [[ $service_installed == false && -n $fork_download ]]; then
+            echo "Could not install the systemd unit from the fork release." >&2
+            exit 1
+        fi
+
+        # Older upstream releases may lack a service file.
         if [ "$service_installed" = false ]; then
             echo -e "${yellow}Service files not found in tar.gz, downloading from GitHub...${plain}"
             case "${release}" in
@@ -2008,15 +2026,14 @@ install_x-ui() {
             echo -e "${green}Setting up systemd unit...${plain}"
             chown root:root ${xui_service}/x-ui.service > /dev/null 2>&1
             chmod 644 ${xui_service}/x-ui.service > /dev/null 2>&1
-            systemctl daemon-reload
-            systemctl enable x-ui
-            systemctl restart x-ui
+            systemctl daemon-reload && systemctl enable x-ui && systemctl restart x-ui || exit 1
         else
             echo -e "${red}Failed to install x-ui.service file${plain}"
             exit 1
         fi
     fi
 
+    install_complete=true
     echo -e "${green}x-ui ${tag_version}${plain} installation finished, it is running now..."
     echo -e ""
     echo -e "┌───────────────────────────────────────────────────────┐
@@ -2040,5 +2057,5 @@ install_x-ui() {
 }
 
 echo -e "${green}Running...${plain}"
-install_base
-install_x-ui $1
+install_base || exit 1
+install_x-ui

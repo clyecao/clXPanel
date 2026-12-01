@@ -73,6 +73,18 @@ Construido como un fork mejorado del proyecto X-UI original, 3X-UI añade un sop
 
 ## Inicio Rápido
 
+### Instalar esta versión en Linux con `install.sh`
+
+Instale Bash y GitHub CLI (`gh`) en el servidor. Inicie sesión con una cuenta que tenga acceso de lectura al repositorio privado y descargue el instalador en un directorio vacío.
+
+```bash
+gh auth login
+gh release download v3.12.0-fork.1 --repo clyecao/3x-ui --pattern install.sh &&
+  bash ./install.sh
+```
+
+Ejecute el script con la cuenta autenticada. Descarga el paquete para su CPU, verifica el SHA-256 y solicita sudo para instalar el servicio. Tras la primera instalación, consulte la URL y las credenciales con `sudo cat /etc/x-ui/install-result.env` y compruebe el servicio con `sudo x-ui status`.
+
 ### Instalar esta versión con Docker Compose
 
 En un servidor con Git, Docker y el complemento Compose, clone esta rama y compile el panel.
@@ -99,7 +111,7 @@ git remote set-branches origin main &&
 
 ### Instalar una versión específica del proyecto original en Linux
 
-El script local `install.sh` instala los binarios de las [versiones de MHSanaei/3x-ui](https://github.com/MHSanaei/3x-ui/releases). En el directorio clonado, asigne a `TAG` la etiqueta de la versión estable (`vX.Y.Z`), a `COMMIT` el hash completo del commit de esa etiqueta (40 caracteres) y a `SHA256` la suma SHA-256, verificada por una vía independiente, del archivo Linux para su arquitectura.
+Para instalar una versión del proyecto original, utilice los binarios de las [versiones de MHSanaei/3x-ui](https://github.com/MHSanaei/3x-ui/releases). En el directorio clonado, asigne a `TAG` la etiqueta de la versión estable (`vX.Y.Z`), a `COMMIT` el hash completo del commit de esa etiqueta (40 caracteres) y a `SHA256` la suma SHA-256, verificada por una vía independiente, del archivo Linux para su arquitectura.
 
 ```bash
 sudo env XUI_UPSTREAM_COMMIT="$COMMIT" XUI_UPSTREAM_SHA256="$SHA256" bash ./install.sh "$TAG"

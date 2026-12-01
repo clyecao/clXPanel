@@ -73,6 +73,18 @@ Orijinal X-UI projesinin geliştirilmiş bir çatallaması (fork) olarak inşa e
 
 ## Hızlı Başlangıç
 
+### Bu sürümü Linux üzerinde `install.sh` ile kurma
+
+Sunucuda Bash ve GitHub CLI (`gh`) kurulu olmalıdır. Özel depoya okuma erişimi olan bir hesapla oturum açıp kurulum betiğini boş bir dizine indirin.
+
+```bash
+gh auth login
+gh release download v3.12.0-fork.1 --repo clyecao/3x-ui --pattern install.sh &&
+  bash ./install.sh
+```
+
+Betiği GitHub oturumunu açan kullanıcı olarak çalıştırın. Betik işlemcinize uygun paketi indirir, SHA-256 değerini doğrular ve servisi kurmak için sudo kullanır. İlk kurulumdan sonra panel adresini ve giriş bilgilerini `sudo cat /etc/x-ui/install-result.env` ile görüntüleyin. Servisin durumunu `sudo x-ui status` ile kontrol edin.
+
 ### Bu dalı Docker Compose ile kurma
 
 Git, Docker ve Compose eklentisi kurulu sunucuda bu dalı klonlayıp paneli derleyin.
@@ -99,7 +111,7 @@ git remote set-branches origin main &&
 
 ### Linux’ta asıl projenin belirli bir sürümünü kurma
 
-Yerel `install.sh` betiği [MHSanaei/3x-ui sürümlerinde](https://github.com/MHSanaei/3x-ui/releases) yayımlanan hazır ikili dosyaları kurar. Klonlanan dizinde `TAG` değişkenine kararlı sürüm etiketini (`vX.Y.Z`), `COMMIT` değişkenine etiketin karşılık geldiği commit’in 40 karakterlik tam karmasını, `SHA256` değişkenine ise işlemci mimarinize uygun Linux arşivinin bağımsız bir kaynaktan doğruladığınız SHA-256 değerini atayın.
+Üst projenin bir sürümünü kurmak için [MHSanaei/3x-ui sürümlerinde](https://github.com/MHSanaei/3x-ui/releases) yayımlanan hazır ikili dosyaları kullanın. Klonlanan dizinde `TAG` değişkenine kararlı sürüm etiketini (`vX.Y.Z`), `COMMIT` değişkenine etiketin karşılık geldiği commit’in 40 karakterlik tam karmasını, `SHA256` değişkenine ise işlemci mimarinize uygun Linux arşivinin bağımsız bir kaynaktan doğruladığınız SHA-256 değerini atayın.
 
 ```bash
 sudo env XUI_UPSTREAM_COMMIT="$COMMIT" XUI_UPSTREAM_SHA256="$SHA256" bash ./install.sh "$TAG"

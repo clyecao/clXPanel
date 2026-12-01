@@ -73,6 +73,18 @@
 
 ## 快速开始
 
+### 通过 `install.sh` 在 Linux 上安装本仓库版本
+
+服务器需安装 Bash 和 GitHub CLI（`gh`）。使用有权读取此私有仓库的账号登录，然后在空目录中下载发行版附带的安装脚本。
+
+```bash
+gh auth login
+gh release download v3.12.0-fork.1 --repo clyecao/3x-ui --pattern install.sh &&
+  bash ./install.sh
+```
+
+用登录 GitHub 的用户运行脚本。它会下载匹配 CPU 架构的安装包，校验 SHA-256，再通过 sudo 安装系统服务。首次安装后，运行 `sudo cat /etc/x-ui/install-result.env` 查看面板地址和登录信息，用 `sudo x-ui status` 检查服务状态。
+
 ### 用 Docker Compose 安装本分支
 
 在服务器上准备好 Git、Docker 和 Compose 插件，然后克隆本分支并在本机构建。
@@ -99,7 +111,7 @@ git remote set-branches origin main &&
 
 ### 在 Linux 上安装指定版本的上游发行包
 
-仓库中的 `install.sh` 安装的是[上游 MHSanaei/3x-ui 发布的二进制文件](https://github.com/MHSanaei/3x-ui/releases)。在克隆目录中，将 `TAG` 设为稳定版标签（格式为 `vX.Y.Z`），`COMMIT` 设为该标签对应的完整 40 位提交哈希，`SHA256` 设为通过独立渠道核实的、与服务器 CPU 架构对应的 Linux 压缩包 SHA-256 值。
+如需安装上游版本，可选择[上游 MHSanaei/3x-ui 发布的二进制文件](https://github.com/MHSanaei/3x-ui/releases)。在克隆目录中，将 `TAG` 设为稳定版标签（格式为 `vX.Y.Z`），`COMMIT` 设为该标签对应的完整 40 位提交哈希，`SHA256` 设为通过独立渠道核实的、与服务器 CPU 架构对应的 Linux 压缩包 SHA-256 值。
 
 ```bash
 sudo env XUI_UPSTREAM_COMMIT="$COMMIT" XUI_UPSTREAM_SHA256="$SHA256" bash ./install.sh "$TAG"

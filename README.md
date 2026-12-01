@@ -73,6 +73,18 @@ Built as an enhanced fork of the original X-UI project, 3X-UI adds broader proto
 
 ## Quick Start
 
+### Install this fork on Linux with `install.sh`
+
+Use Bash and GitHub CLI (`gh`) on the server. Sign in with an account that can read this private repository, then download the installer from the release into an empty directory.
+
+```bash
+gh auth login
+gh release download v3.12.0-fork.1 --repo clyecao/3x-ui --pattern install.sh &&
+  bash ./install.sh
+```
+
+Run the script as the signed-in user. It downloads the package for your CPU, verifies its SHA-256 and requests sudo to install the service. On a fresh install, read the panel URL and credentials with `sudo cat /etc/x-ui/install-result.env`. Check the service with `sudo x-ui status`.
+
 ### Install this fork with Docker Compose
 
 On a server with Git, Docker and the Compose plugin, clone the fork and build it locally.
@@ -99,7 +111,7 @@ git remote set-branches origin main &&
 
 ### Install a pinned upstream release on Linux
 
-The local `install.sh` installs binaries from [upstream MHSanaei/3x-ui releases](https://github.com/MHSanaei/3x-ui/releases). From the cloned directory, set `TAG` to a stable release tag (`vX.Y.Z`), `COMMIT` to its full 40-character commit hash, and `SHA256` to the independently verified SHA-256 of the Linux archive for your CPU architecture.
+To install an upstream version, use binaries from [upstream MHSanaei/3x-ui releases](https://github.com/MHSanaei/3x-ui/releases). From the cloned directory, set `TAG` to a stable release tag (`vX.Y.Z`), `COMMIT` to its full 40-character commit hash, and `SHA256` to the independently verified SHA-256 of the Linux archive for your CPU architecture.
 
 ```bash
 sudo env XUI_UPSTREAM_COMMIT="$COMMIT" XUI_UPSTREAM_SHA256="$SHA256" bash ./install.sh "$TAG"
