@@ -79,6 +79,7 @@ describe('realityServerInbound', () => {
     };
     expect(inbound.protocol).toBe('vless');
     expect(inbound.streamSettings.security).toBe('reality');
+    expect(inbound.streamSettings.realitySettings).toHaveProperty('minClientVer', '1.8.2');
     expect(inbound.streamSettings.realitySettings.privateKey).toBe('PRIV');
     expect(inbound.streamSettings.realitySettings.dest).toBe('www.microsoft.com:443');
   });

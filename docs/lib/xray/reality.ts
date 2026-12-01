@@ -84,6 +84,7 @@ export function realityServerInbound(c: RealityConfig): unknown {
         show: false,
         dest: c.dest,
         xver: 0,
+        minClientVer: '1.8.2',
         serverNames: c.serverNames,
         privateKey: c.privateKey,
         shortIds: c.shortIds,

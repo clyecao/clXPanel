@@ -435,7 +435,7 @@ func (i *Inbound) GenXrayInboundConfig() *xray.InboundConfig {
 			settings = converted
 		}
 	}
-	streamSettings := i.StreamSettings
+	streamSettings := xray.WithDefaultRealityMinVersion(i.StreamSettings)
 	if stripped, ok := StripInboundXhttpClientFields(streamSettings); ok {
 		streamSettings = stripped
 	}

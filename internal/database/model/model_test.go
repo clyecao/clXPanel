@@ -7,6 +7,35 @@ import (
 	"testing"
 )
 
+func TestGenXrayInboundConfigRealityMinVersion(t *testing.T) {
+	for _, tc := range []struct{ name, security, reality, want string }{
+		{"missing", "reality", `{}`, "1.8.2"},
+		{"empty", "reality", `{"minClientVer":""}`, "1.8.2"},
+		{"null", "reality", `{"minClientVer":null}`, "1.8.2"},
+		{"explicit lower", "reality", `{"minClientVer":"0.0.0"}`, "0.0.0"},
+		{"explicit higher", "reality", `{"minClientVer":"26.3.27"}`, "26.3.27"},
+		{"equal maximum", "reality", `{"maxClientVer":"1.8.2"}`, "1.8.2"},
+		{"older maximum", "reality", `{"maxClientVer":"1.8"}`, ""},
+		{"newer maximum", "reality", `{"maxClientVer":"1.10"}`, "1.8.2"},
+		{"inactive reality settings", "tls", `{}`, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := Inbound{Protocol: VLESS, StreamSettings: `{"security":"` + tc.security + `","realitySettings":` + tc.reality + `,"number":9007199254740993}`}
+			wire := in.GenXrayInboundConfig().StreamSettings
+			var got struct {
+				RealitySettings struct{ MinClientVer string }
+				Number          int64
+			}
+			if err := json.Unmarshal(wire, &got); err != nil {
+				t.Fatal(err)
+			}
+			if got.RealitySettings.MinClientVer != tc.want || got.Number != 9007199254740993 {
+				t.Errorf("unexpected stream settings: %s", wire)
+			}
+		})
+	}
+}
+
 func TestInboundMarshalJSONNestsObjectFields(t *testing.T) {
 	in := Inbound{
 		Id:             7,

@@ -1007,7 +1007,7 @@ func wireInbound(ib *model.Inbound, remoteNodeID int) url.Values {
 	v.Set("port", strconv.Itoa(ib.Port))
 	v.Set("protocol", string(ib.Protocol))
 	v.Set("settings", ib.Settings)
-	v.Set("streamSettings", sanitizeStreamSettingsForRemote(ib.StreamSettings))
+	v.Set("streamSettings", sanitizeStreamSettingsForRemote(xray.WithDefaultRealityMinVersion(ib.StreamSettings)))
 	tag := ib.Tag
 	if remoteNodeID > 0 {
 		tag = stripNodeInboundTagPrefix(remoteNodeID, tag)

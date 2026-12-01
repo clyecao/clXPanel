@@ -686,7 +686,7 @@
         "maxTimeDiff": "Najväčší časový rozdiel (ms)",
         "minClientVer": "Najnižšia verzia klienta",
         "maxClientVer": "Najvyššia verzia klienta",
-        "minClientVerHint": "V Xray-core v26.9.8+ prázdne pole znamená bez dolného limitu: prijímajú sa všetky verzie klientov vrátane Mihomo a sing-box. Verzie jadra v26.7.11 až v26.9.7 pri prázdnom poli vyžadujú aspoň 26.3.27. V nich nastavte 1.0.0, ak chcete prijať aj tieto klienty. Zadaná verzia odmietne klientov, ktorí hlásia staršiu verziu.",
+        "minClientVerHint": "Ak pole necháte prázdne, panel použije 1.8.2, pokiaľ nie je nastavená nižšia maximálna verzia. Zadaním 0.0.0 povolíte všetky verzie až po nastavené maximum.",
         "maxClientVerHint": "Prázdne pole znamená bez horného limitu. Zadaná hodnota nesmie byť nižšia ako najnižšia verzia klienta, inak sa odmietnu všetci klienti.",
         "clientVerInvalid": "Verzia klienta môže mať najviac tri čísla od 0 do 255 oddelené bodkou (napr. 26.3.27)",
         "maxClientVerBelowMin": "Najvyššia verzia klienta nesmie byť nižšia ako najnižšia",

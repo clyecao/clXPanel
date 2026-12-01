@@ -2,8 +2,11 @@ package xray
 
 import (
 	"bytes"
+	"encoding/json"
+	"strings"
 
 	"github.com/mhsanaei/3x-ui/v3/internal/util/json_util"
+	"github.com/mhsanaei/3x-ui/v3/internal/util/version"
 )
 
 // InboundConfig represents an Xray inbound configuration.
@@ -19,6 +22,42 @@ type InboundConfig struct {
 	StreamSettings json_util.RawMessage `json:"streamSettings,omitempty"`
 	Tag            string               `json:"tag"`
 	Sniffing       json_util.RawMessage `json:"sniffing,omitempty"`
+}
+
+// WithDefaultRealityMinVersion fills an unset server-side REALITY version floor.
+// A configured upper bound below the default keeps its existing range.
+func WithDefaultRealityMinVersion(raw string) string {
+	const minimum = "1.8.2"
+	var stream map[string]any
+	decoder := json.NewDecoder(strings.NewReader(raw))
+	decoder.UseNumber()
+	if err := decoder.Decode(&stream); err != nil || strings.TrimSpace(raw[decoder.InputOffset():]) != "" {
+		return raw
+	}
+	security, _ := stream["security"].(string)
+	reality, _ := stream["realitySettings"].(map[string]any)
+	if !strings.EqualFold(security, "reality") || reality == nil {
+		return raw
+	}
+	if min := reality["minClientVer"]; min != nil && min != "" {
+		return raw
+	}
+	if max, _ := reality["maxClientVer"].(string); max != "" {
+		// Xray treats "1" and "1.8" as "1.0.0" and "1.8.0".
+		parts := strings.Split(max, ".")
+		for len(parts) < 3 {
+			parts = append(parts, "0")
+		}
+		if cmp, ok := version.Compare(strings.Join(parts, "."), minimum); !ok || cmp < 0 {
+			return raw
+		}
+	}
+	reality["minClientVer"] = minimum
+	out, err := json.Marshal(stream)
+	if err != nil {
+		return raw
+	}
+	return string(out)
 }
 
 // Equals compares two InboundConfig instances for deep equality.

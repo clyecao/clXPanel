@@ -118,11 +118,10 @@ vless://<uuid>@<server>:443?security=reality&pbk=<public-key>&sid=<short-id>&sni
 - **Leaked private key.** Only ever distribute the **public** key to clients.
 - **Wrong flow.** REALITY + XTLS-Vision needs `flow = xtls-rprx-vision` on both
   the inbound client entry and the share link.
-- **Client version limits.** Xray-core v26.9.8+ no longer sets a minimum when
-  **Min Client Ver** is empty. An explicitly saved minimum still applies. Earlier
-  builds may use a built-in minimum (such as `26.3.27`), rejecting third-party
-  clients even with correct keys. Check the running core version before changing
-  this gate; lowering it also admits older fingerprints.
+- **Client version limits.** The panel sets **Min Client Ver** to `1.8.2` for
+  new and existing REALITY inbounds when the field is empty. An explicit minimum
+  takes precedence. An existing maximum below `1.8.2` keeps its original range.
+  To accept every reported version, enter `0.0.0` and leave **Max Client Ver** empty.
 - **Mihomo and ML-KEM.** Xray-core v26.9.8+ independently requires an
   `X25519MLKEM768` key share before the optional `X25519` share. The Clash/Mihomo
   YAML subscription enables `reality-opts.support-x25519mlkem768` for REALITY
