@@ -6,6 +6,9 @@ import type {
   WechatMode,
 } from '@/schemas/setting';
 
+export const defaultRealityScanCandidates =
+  'dl.google.com:443,www.debian.org:443,www.opensuse.org:443,www.r-project.org:443';
+
 export class AllSetting {
   webListen = '';
   webDomain = '';
@@ -19,8 +22,7 @@ export class AllSetting {
   publicIpv4Override = '';
   publicIpv6Override = '';
   trustedProxyCIDRs = '127.0.0.1/32,::1/128';
-  realityScanCandidates =
-    'www.cloudflare.com:443,www.microsoft.com:443,www.amazon.com:443,aws.amazon.com:443,www.samsung.com:443,www.nvidia.com:443,www.amd.com:443,www.intel.com:443,www.sony.com:443,dl.google.com:443';
+  realityScanCandidates = defaultRealityScanCandidates;
   ipLimitAllowlist = '';
   panelOutbound = '';
   networkTrafficMode: NetworkTrafficMode = 'legacy';

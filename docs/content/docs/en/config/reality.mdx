@@ -20,7 +20,7 @@ exposes these fields:
 
 | Field                    | What it is                                                         |
 | ------------------------ | ------------------------------------------------------------------ |
-| **Dest (target)**        | A real TLS site to impersonate, e.g. `www.microsoft.com:443`.      |
+| **Dest (target)**        | A real TLS site to impersonate, e.g. `dl.google.com:443`.          |
 | **SNI / Server Names**   | The hostname(s) clients send; must match the target's certificate. |
 | **Public / Private key** | An **x25519** keypair. The private key stays on the server.        |
 | **Short IDs**            | Hex strings used to authenticate clients (you can have several).   |
@@ -49,8 +49,10 @@ Add a new inbound, choose protocol **VLESS**, and set **Security** to
 ### Choose a target (dest) and SNI
 
 Pick a reputable site that supports TLS 1.3 and HTTP/2 and is reachable from your
-server and your clients (for example `www.microsoft.com:443`). Set the server
+server and your clients (for example `dl.google.com:443`). Set the server
 names / SNI to match that site's certificate.
+The built-in candidates are `dl.google.com`, `www.debian.org`, `www.opensuse.org`, and `www.r-project.org`, all on port 443.
+To use your own candidates for **Find Targets**, edit the REALITY scan candidates in panel settings.
 </Step>
 
 <Step>
@@ -84,8 +86,8 @@ On the server, a REALITY inbound's `streamSettings` looks roughly like this:
   "network": "tcp",
   "security": "reality",
   "realitySettings": {
-    "dest": "www.microsoft.com:443",
-    "serverNames": ["www.microsoft.com"],
+    "dest": "dl.google.com:443",
+    "serverNames": ["dl.google.com"],
     "privateKey": "<x25519 private key>",
     "shortIds": ["<hex short id>"],
     "fingerprint": "chrome"
@@ -96,7 +98,7 @@ On the server, a REALITY inbound's `streamSettings` looks roughly like this:
 The matching client share link carries the **public** parameters:
 
 ```text title="vless:// (excerpt)"
-vless://<uuid>@<server>:443?security=reality&pbk=<public-key>&sid=<short-id>&sni=www.microsoft.com&fp=chrome&spx=%2F&flow=xtls-rprx-vision#my-reality
+vless://<uuid>@<server>:443?security=reality&pbk=<public-key>&sid=<short-id>&sni=dl.google.com&fp=chrome&spx=%2F&flow=xtls-rprx-vision#my-reality
 ```
 
 - `pbk` — REALITY **public** key

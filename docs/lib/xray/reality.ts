@@ -54,7 +54,7 @@ export interface RealityConfig {
   address: string;
   port: number;
   uuid: string;
-  /** Camouflage target, e.g. `www.microsoft.com:443`. */
+  /** Camouflage target, e.g. `dl.google.com:443`. */
   dest: string;
   /** SNI / serverNames; the first is used in the client link. */
   serverNames: string[];

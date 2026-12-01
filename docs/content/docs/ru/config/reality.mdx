@@ -20,7 +20,7 @@ REALITY используется с **VLESS** (а также Trojan). Реком
 
 | Поле                     | Что это такое                                                       |
 | ------------------------ | ------------------------------------------------------------------ |
-| **Dest (цель)**          | Реальный TLS-сайт для имитации, например `www.microsoft.com:443`.  |
+| **Dest (цель)**          | Реальный TLS-сайт для имитации, например `dl.google.com:443`.      |
 | **SNI / Server Names**   | Имя(имена) хоста, которые отправляют клиенты; должны совпадать с сертификатом цели. |
 | **Public / Private key** | Пара ключей **x25519**. Приватный ключ остаётся на сервере.        |
 | **Short IDs**            | Шестнадцатеричные строки для аутентификации клиентов (их может быть несколько). |
@@ -49,8 +49,10 @@ xray x25519
 ### Выберите цель (dest) и SNI
 
 Выберите авторитетный сайт, поддерживающий TLS 1.3 и HTTP/2 и доступный как с
-вашего сервера, так и с устройств клиентов (например `www.microsoft.com:443`).
+вашего сервера, так и с устройств клиентов (например `dl.google.com:443`).
 Задайте server names / SNI так, чтобы они совпадали с сертификатом этого сайта.
+Встроенные кандидаты — `dl.google.com`, `www.debian.org`, `www.opensuse.org` и `www.r-project.org`. Все используют порт 443.
+Чтобы использовать свои сайты при поиске целей, измените список кандидатов REALITY в настройках панели.
 </Step>
 
 <Step>
@@ -86,8 +88,8 @@ xray x25519
   "network": "tcp",
   "security": "reality",
   "realitySettings": {
-    "dest": "www.microsoft.com:443",
-    "serverNames": ["www.microsoft.com"],
+    "dest": "dl.google.com:443",
+    "serverNames": ["dl.google.com"],
     "privateKey": "<x25519 private key>",
     "shortIds": ["<hex short id>"],
     "fingerprint": "chrome"
@@ -99,7 +101,7 @@ xray x25519
 параметры:
 
 ```text title="vless:// (excerpt)"
-vless://<uuid>@<server>:443?security=reality&pbk=<public-key>&sid=<short-id>&sni=www.microsoft.com&fp=chrome&spx=%2F&flow=xtls-rprx-vision#my-reality
+vless://<uuid>@<server>:443?security=reality&pbk=<public-key>&sid=<short-id>&sni=dl.google.com&fp=chrome&spx=%2F&flow=xtls-rprx-vision#my-reality
 ```
 
 - `pbk` — **публичный** ключ REALITY

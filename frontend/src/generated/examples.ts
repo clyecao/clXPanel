@@ -1385,13 +1385,13 @@ export const EXAMPLES: Record<string, unknown> = {
     "certChainBytes": 3427,
     "certChainValid": true,
     "certIssuer": "Google Trust Services",
-    "certSubject": "cloudflare.com",
+    "certSubject": "*.google.com",
     "certValid": true,
     "curveID": "X25519",
     "feasible": true,
     "h2": true,
-    "host": "www.cloudflare.com",
-    "ip": "104.16.124.96",
+    "host": "dl.google.com",
+    "ip": "192.0.2.10",
     "latencyMs": 180,
     "notAfter": "2026-08-01T00:00:00Z",
     "port": 443,
@@ -1400,7 +1400,7 @@ export const EXAMPLES: Record<string, unknown> = {
     "serverNames": [
       ""
     ],
-    "target": "www.cloudflare.com:443",
+    "target": "dl.google.com:443",
     "tls13": true,
     "tlsVersion": "1.3",
     "x25519": true

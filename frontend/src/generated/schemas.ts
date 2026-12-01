@@ -5360,7 +5360,7 @@ export const SCHEMAS: Record<string, unknown> = {
         "type": "string"
       },
       "certSubject": {
-        "example": "cloudflare.com",
+        "example": "*.google.com",
         "type": "string"
       },
       "certValid": {
@@ -5380,11 +5380,11 @@ export const SCHEMAS: Record<string, unknown> = {
         "type": "boolean"
       },
       "host": {
-        "example": "www.cloudflare.com",
+        "example": "dl.google.com",
         "type": "string"
       },
       "ip": {
-        "example": "104.16.124.96",
+        "example": "192.0.2.10",
         "type": "string"
       },
       "latencyMs": {
@@ -5414,7 +5414,7 @@ export const SCHEMAS: Record<string, unknown> = {
         "type": "array"
       },
       "target": {
-        "example": "www.cloudflare.com:443",
+        "example": "dl.google.com:443",
         "type": "string"
       },
       "tls13": {

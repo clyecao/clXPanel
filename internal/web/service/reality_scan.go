@@ -26,27 +26,14 @@ const (
 	realityScanMaxTotal    = 512
 )
 
-var defaultRealityScanCandidates = []string{
-	"www.cloudflare.com:443",
-	"www.microsoft.com:443",
-	"www.amazon.com:443",
-	"aws.amazon.com:443",
-	"www.samsung.com:443",
-	"www.nvidia.com:443",
-	"www.amd.com:443",
-	"www.intel.com:443",
-	"www.sony.com:443",
-	"dl.google.com:443",
-}
-
-// DefaultRealityScanCandidatesCSV is the shipped default for the
-// realityScanCandidates setting (comma-separated host:port list).
-var DefaultRealityScanCandidatesCSV = strings.Join(defaultRealityScanCandidates, ",")
+// DefaultRealityScanCandidatesCSV is the factory list of REALITY targets.
+// Keep public multi-tenant CDN entry points out of the fallback list.
+const DefaultRealityScanCandidatesCSV = "dl.google.com:443,www.debian.org:443,www.opensuse.org:443,www.r-project.org:443"
 
 type RealityScanResult struct {
-	Target   string `json:"target" example:"www.cloudflare.com:443"`
-	Host     string `json:"host" example:"www.cloudflare.com"`
-	IP       string `json:"ip" example:"104.16.124.96"`
+	Target   string `json:"target" example:"dl.google.com:443"`
+	Host     string `json:"host" example:"dl.google.com"`
+	IP       string `json:"ip" example:"192.0.2.10"`
 	Port     int    `json:"port" example:"443"`
 	Feasible bool   `json:"feasible" example:"true"`
 	// PrivateTarget marks a target that resolves to a loopback/private/link-local
@@ -65,7 +52,7 @@ type RealityScanResult struct {
 	// CertChainBytes is the sum of DER lengths of the presented peer chain.
 	// xray-core ML-DSA-65 REALITY needs >= 3500 bytes (constant lives in xray-core).
 	CertChainBytes int      `json:"certChainBytes" example:"3427"`
-	CertSubject    string   `json:"certSubject" example:"cloudflare.com"`
+	CertSubject    string   `json:"certSubject" example:"*.google.com"`
 	CertIssuer     string   `json:"certIssuer" example:"Google Trust Services"`
 	NotAfter       string   `json:"notAfter" example:"2026-08-01T00:00:00Z"`
 	ServerNames    []string `json:"serverNames"`
@@ -354,7 +341,7 @@ func (s *ServerService) realityScanCandidateTokens() []string {
 	} else if tokens := parseRealityScanCandidateCSV(csv); len(tokens) > 0 {
 		return tokens
 	}
-	return append([]string(nil), defaultRealityScanCandidates...)
+	return parseRealityScanCandidateCSV(DefaultRealityScanCandidatesCSV)
 }
 
 func (s *ServerService) ScanRealityTargets(targetsCSV string) ([]*RealityScanResult, error) {

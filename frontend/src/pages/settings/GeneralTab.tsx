@@ -10,7 +10,7 @@ import {
   SettingOutlined,
 } from '@ant-design/icons';
 import { selectTagRender } from '@/components/form';
-import type { AllSetting } from '@/models/setting';
+import { defaultRealityScanCandidates, type AllSetting } from '@/models/setting';
 import { isOutboundProtocol } from '@/schemas/primitives';
 import { HttpUtil, LanguageManager } from '@/utils';
 import { onNumber } from '@/utils/onNumber';
@@ -339,7 +339,7 @@ export default function GeneralTab({ allSetting, updateSetting }: GeneralTabProp
                 <Input.TextArea
                   rows={3}
                   value={allSetting.realityScanCandidates}
-                  placeholder="www.cloudflare.com:443,www.microsoft.com:443"
+                  placeholder={defaultRealityScanCandidates}
                   onChange={(e) => updateSetting({ realityScanCandidates: e.target.value })}
                 />
               </SettingListItem>

@@ -45,7 +45,7 @@ const DEFAULT_CLIENTS: ClientRow[] = [
     method: '',
     network: 'tcp',
     security: 'reality',
-    sni: 'www.microsoft.com',
+    sni: 'dl.google.com',
   },
 ];
 
