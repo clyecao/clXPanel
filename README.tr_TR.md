@@ -73,11 +73,29 @@ Orijinal X-UI projesinin geliştirilmiş bir çatallaması (fork) olarak inşa e
 
 ## Hızlı Başlangıç
 
-Paneli derlemek veya güncellemek için [`my-3x-ui`](https://github.com/clyecao/3x-ui/tree/my-3x-ui) dalının gözden geçirilmiş bir kopyasında şu komutu çalıştırın. Varsayılan bağlantı noktası `127.0.0.1:2053` adresinde yayımlanır.
+### Bu dalı Docker Compose ile kurma
+
+Git, Docker ve Compose eklentisi kurulu sunucuda bu dalı klonlayıp paneli derleyin.
 
 ```bash
+git clone --branch my-3x-ui --single-branch https://github.com/clyecao/3x-ui.git
+cd 3x-ui
 docker compose up -d --build
 ```
+
+Boş bir veritabanıyla ilk başlatmadan sonra kullanıcı adını ve parolayı görmek için `docker compose logs 3xui` komutunu çalıştırın. Panele sunucuda `http://127.0.0.1:2053/` adresinden erişilir. Uzaktan erişmek için kendi bilgisayarınızda `ssh -N -L 2053:127.0.0.1:2053 user@server` komutunu çalıştırıp bu adresi tarayıcınızda açın.
+
+Güncellemek için gözden geçirdiğiniz revizyona geçin ve aynı dizinde `docker compose up -d --build` komutunu yeniden çalıştırın.
+
+### Linux’ta asıl projenin belirli bir sürümünü kurma
+
+Yerel `install.sh` betiği [MHSanaei/3x-ui sürümlerinde](https://github.com/MHSanaei/3x-ui/releases) yayımlanan hazır ikili dosyaları kurar. Klonlanan dizinde `TAG` değişkenine kararlı sürüm etiketini (`vX.Y.Z`), `COMMIT` değişkenine etiketin karşılık geldiği commit’in 40 karakterlik tam karmasını, `SHA256` değişkenine ise işlemci mimarinize uygun Linux arşivinin bağımsız bir kaynaktan doğruladığınız SHA-256 değerini atayın.
+
+```bash
+sudo env XUI_UPSTREAM_COMMIT="$COMMIT" XUI_UPSTREAM_SHA256="$SHA256" bash ./install.sh "$TAG"
+```
+
+Etkileşimsiz kurulum için `sudo env` ifadesinden hemen sonra `XUI_NONINTERACTIVE=1` ekleyin. Kurucu, oluşturduğu giriş bilgilerini `0600` izinleriyle `/etc/x-ui/install-result.env` dosyasına yazar. Yönetim menüsünü açmak için `sudo x-ui` komutunu çalıştırın.
 
 ## Desteklenen Platformlar
 

@@ -73,11 +73,29 @@
 
 ## 快速开始
 
-在已审核的 [`my-3x-ui`](https://github.com/clyecao/3x-ui/tree/my-3x-ui) 源码目录下运行以下命令，可构建并启动面板。更新时，先审核目标提交，再执行同一命令。默认面板端口仅绑定 `127.0.0.1:2053`，远程访问可使用 HTTPS 反向代理或 SSH 隧道。
+### 用 Docker Compose 安装本分支
+
+在服务器上准备好 Git、Docker 和 Compose 插件，然后克隆本分支并在本机构建。
 
 ```bash
+git clone --branch my-3x-ui --single-branch https://github.com/clyecao/3x-ui.git
+cd 3x-ui
 docker compose up -d --build
 ```
+
+首次使用空数据库启动后，运行 `docker compose logs 3xui` 查看生成的用户名和密码。面板默认发布在宿主机的 `http://127.0.0.1:2053/`。远程访问时，在自己的电脑上运行 `ssh -N -L 2053:127.0.0.1:2053 user@server`（替换为实际的 SSH 用户名和服务器地址），再用浏览器打开上述网址。也可以使用 HTTPS 反向代理访问面板。
+
+更新时，在同一目录切换到已审核的提交，再运行 `docker compose up -d --build`。
+
+### 在 Linux 上安装指定版本的上游发行包
+
+仓库中的 `install.sh` 安装的是[上游 MHSanaei/3x-ui 发布的二进制文件](https://github.com/MHSanaei/3x-ui/releases)。在克隆目录中，将 `TAG` 设为稳定版标签（格式为 `vX.Y.Z`），`COMMIT` 设为该标签对应的完整 40 位提交哈希，`SHA256` 设为通过独立渠道核实的、与服务器 CPU 架构对应的 Linux 压缩包 SHA-256 值。
+
+```bash
+sudo env XUI_UPSTREAM_COMMIT="$COMMIT" XUI_UPSTREAM_SHA256="$SHA256" bash ./install.sh "$TAG"
+```
+
+如需无人值守安装，在 `sudo env` 后加上 `XUI_NONINTERACTIVE=1`。安装程序会把新生成的登录信息写入 `/etc/x-ui/install-result.env`（权限 `0600`）。安装完成后，运行 `sudo x-ui` 打开管理菜单。
 
 ## 支持的平台
 

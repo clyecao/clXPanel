@@ -73,11 +73,29 @@ Construido como un fork mejorado del proyecto X-UI original, 3X-UI añade un sop
 
 ## Inicio Rápido
 
-Desde una copia revisada de la rama [`my-3x-ui`](https://github.com/clyecao/3x-ui/tree/my-3x-ui), ejecute este comando para compilar o actualizar el panel. El puerto publicado por defecto es `127.0.0.1:2053`.
+### Instalar esta versión con Docker Compose
+
+En un servidor con Git, Docker y el complemento Compose, clone esta rama y compile el panel.
 
 ```bash
+git clone --branch my-3x-ui --single-branch https://github.com/clyecao/3x-ui.git
+cd 3x-ui
 docker compose up -d --build
 ```
+
+Tras el primer inicio con una base de datos vacía, ejecute `docker compose logs 3xui` para ver el usuario y la contraseña generados. El panel está disponible en el servidor en `http://127.0.0.1:2053/`. Para acceder a distancia, ejecute `ssh -N -L 2053:127.0.0.1:2053 user@server` en su equipo y abra esa URL en el navegador.
+
+Para actualizar, seleccione la revisión que haya verificado y vuelva a ejecutar `docker compose up -d --build` en el mismo directorio.
+
+### Instalar una versión específica del proyecto original en Linux
+
+El script local `install.sh` instala los binarios de las [versiones de MHSanaei/3x-ui](https://github.com/MHSanaei/3x-ui/releases). En el directorio clonado, asigne a `TAG` la etiqueta de la versión estable (`vX.Y.Z`), a `COMMIT` el hash completo del commit de esa etiqueta (40 caracteres) y a `SHA256` la suma SHA-256, verificada por una vía independiente, del archivo Linux para su arquitectura.
+
+```bash
+sudo env XUI_UPSTREAM_COMMIT="$COMMIT" XUI_UPSTREAM_SHA256="$SHA256" bash ./install.sh "$TAG"
+```
+
+Para una instalación desatendida, añada `XUI_NONINTERACTIVE=1` justo después de `sudo env`. El instalador guarda las credenciales recién generadas en `/etc/x-ui/install-result.env` con permisos `0600`. Ejecute `sudo x-ui` para abrir el menú de administración.
 
 ## Plataformas Compatibles
 

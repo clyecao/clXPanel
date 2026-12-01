@@ -73,11 +73,29 @@ Built as an enhanced fork of the original X-UI project, 3X-UI adds broader proto
 
 ## Quick Start
 
-From a reviewed checkout of [`my-3x-ui`](https://github.com/clyecao/3x-ui/tree/my-3x-ui), build and start the panel with Compose. Run the same command after reviewing an update. The default panel port is published on `127.0.0.1:2053`. Use an HTTPS reverse proxy or an SSH tunnel for remote access.
+### Install this fork with Docker Compose
+
+On a server with Git, Docker and the Compose plugin, clone the fork and build it locally.
 
 ```bash
+git clone --branch my-3x-ui --single-branch https://github.com/clyecao/3x-ui.git
+cd 3x-ui
 docker compose up -d --build
 ```
+
+After the first start with an empty database, run `docker compose logs 3xui` to read the generated username and password. The panel listens on the host at `http://127.0.0.1:2053/`. For remote access, run `ssh -N -L 2053:127.0.0.1:2053 user@server` on your computer and open that URL in your browser. You can also use an HTTPS reverse proxy.
+
+To update, check out the reviewed revision and run `docker compose up -d --build` again in the same directory.
+
+### Install a pinned upstream release on Linux
+
+The local `install.sh` installs binaries from [upstream MHSanaei/3x-ui releases](https://github.com/MHSanaei/3x-ui/releases). From the cloned directory, set `TAG` to a stable release tag (`vX.Y.Z`), `COMMIT` to its full 40-character commit hash, and `SHA256` to the independently verified SHA-256 of the Linux archive for your CPU architecture.
+
+```bash
+sudo env XUI_UPSTREAM_COMMIT="$COMMIT" XUI_UPSTREAM_SHA256="$SHA256" bash ./install.sh "$TAG"
+```
+
+For an unattended install, add `XUI_NONINTERACTIVE=1` immediately after `sudo env`. The installer writes newly generated credentials to `/etc/x-ui/install-result.env` (mode `0600`). Run `sudo x-ui` to open the management menu.
 
 ## Supported Platforms
 
