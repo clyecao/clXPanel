@@ -17,7 +17,7 @@ const base: InstallOptions = {
 describe('buildCheckoutCommand', () => {
   it('checks out the maintained branch of this repository', () => {
     expect(buildCheckoutCommand(base)).toBe(
-      "git clone --branch 'main' https://github.com/clyecao/3x-ui.git && cd 3x-ui",
+      "git clone --branch 'main' https://github.com/clyecao/clXPanel.git && cd clXPanel",
     );
   });
 

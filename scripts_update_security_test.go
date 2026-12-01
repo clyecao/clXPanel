@@ -118,9 +118,11 @@ func TestForkInstallVerifiesDownloadBeforeElevation(t *testing.T) {
 		"gh": `#!/bin/sh
 set -eu
 test "$1 $2" = "release download"
-test "$4 $5" = "--repo clyecao/3x-ui"
+test "$3" = "v0.1.0"
+test "$4 $5" = "--repo clyecao/clXPanel"
 test "$6" = "--dir"
 test "$8" = "--pattern"
+test "$9" = "clXPanel-linux-amd64.tar.gz"
 cd "$7"
 printf 'substituted' > "$9"
 sha256sum "$9" > "$9.sha256"

@@ -22,23 +22,23 @@ arch() {
     esac
 }
 
-readonly fork_tag='v3.12.0-fork.1'
-readonly fork_repo='clyecao/3x-ui'
+readonly fork_tag='v0.1.0'
+readonly fork_repo='clyecao/clXPanel'
 platform=$(arch) || exit 1
 readonly platform
-readonly archive_name="x-ui-linux-${platform}.tar.gz"
+readonly archive_name="clXPanel-linux-${platform}.tar.gz"
 fork_download=
 
 # SHA-256 values of the fork archives published with fork_tag.
 fork_archive_digest() {
     case "$1" in
-        386) echo 'bfd3a2f525d842ade1ac4951c95b9a0bc401b7778be4c187afabfb6502b5765f' ;;
-        amd64) echo 'da45c35d5d4fce3235e12b8c0718997a4b9b9b0f1dd2b48dc4d2695f2cae13a7' ;;
-        arm64) echo '1f2c8bc535baecf0ba23c139e6914e146386076bd1d228540d589fc71069be4c' ;;
-        armv5) echo '40e47be8782e30cf041ffe8a0cb75bc3c9a4252275944aa72d61fb5e5fc2b454' ;;
-        armv6) echo 'ecceefe758485837fe378cf4b88a50783ee2444713a35835f7f061e95dc91cce' ;;
-        armv7) echo 'e363466b77ca2a17dd51ba619d526b73bbf6005b0cd544f2dc9eecc2cdb20808' ;;
-        s390x) echo '512ae0f0c4fe425c209374edb6402566711c06ccbf6022f3daeadad5d97fda26' ;;
+        386) echo 'b15b3d44c9f5d77fea07adb16e51515619904b85624398e4981e62c56fa190b7' ;;
+        amd64) echo '592647d48935229eaed46910ea315ed6bbd8296dcfd052b2576c6886459017c2' ;;
+        arm64) echo '12c91642d8dd90fcb0800d19f0b88282a4d0d2210e7340ddf080f8d1089d8ac2' ;;
+        armv5) echo 'bbac6a17ac5fca25abe5cadbfeea9bdab1df2c9a86c800007042d84ce40bc26c' ;;
+        armv6) echo '6f6df751e36dcc3052b7310ea0c17e14a56ef1a320ccda64854af3ca7ce5a18a' ;;
+        armv7) echo '906c555e2e9aef8e08db13e988cfbb72f2dd2a1bc9e11fdd70e6f549835c4514' ;;
+        s390x) echo 'c65da075c93dea9364baba2571537cd44c59c8d06f8a8ea8e3e57440ec2f45ef' ;;
         *) return 1 ;;
     esac
 }
@@ -1832,7 +1832,7 @@ install_x-ui() {
     else
         tag_version="$upstream_tag"
         script_ref="$upstream_commit"
-        url="https://github.com/MHSanaei/3x-ui/releases/download/$tag_version/$archive_name"
+        url="https://github.com/MHSanaei/3x-ui/releases/download/$tag_version/x-ui-linux-${platform}.tar.gz"
         curl -fLR --retry 5 --connect-timeout 15 --speed-limit 1 --speed-time 300 -o "$archive" "$url" || exit 1
         verify_release_checksum "$url" "$archive"
     fi
